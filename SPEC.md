@@ -11,6 +11,7 @@ Somewhere in Santa's workshop is a forgotten corner full of **unclaimed** packag
 - **100% static:** No backend, no database, no user accounts, no analytics, no state saved between sessions.
 - **No guess input:** Users guess in their heads. Never add an input field, a multiple-choice quiz or validation logic.
 - **Deadpan bureaucracy meets holiday charm:** The UI should look like an overly serious, slightly dusty North Pole quality-control / lost-and-found terminal, with cozy Christmas wrapping details.
+- **Sound is optional:** off by default, switched on from the header, never remembered between visits. All sounds are synthesised in the browser (Web Audio API); there are no audio files.
 - **Single language: English.** All UI copy and content is in English. Do not add translated button labels.
 
 ---
@@ -37,6 +38,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 | `catalog` | The **unclaimed packages** domain: the data model, the seed data, validation and the non-repeating randomizer. Knows nothing about UI. |
 | `inspection` | The **guessing → revealed** flow: the inspection desk layout, the metadata strip, the rhyme tag, the reveal card and the phase state machine. |
 | `xray` | The **package visual and scanner**: wrapped-package SVGs per shape, X-ray SVG layers, the sweep animation and replay. Has no knowledge of rhymes or descriptions. |
+| `sound` | **Optional workshop sounds**: a Web Audio engine (scanner hum, rubber stamp, paper rustle, switch tick), a provider holding the on/off state, and the header toggle. Silent without a provider. |
 | `app` (shell) | Composition root: `main.tsx`, `App.tsx`, the page layout and the header. Joins the features together. |
 | `shared` | Generic, feature-agnostic building blocks: buttons, design tokens, global styles, small utilities. |
 
@@ -44,7 +46,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 
 1. Each feature exposes its public API **only** through its `index.ts`. Never deep-import another feature's internals (`features/xray/components/...` from `inspection` is forbidden).
 2. Allowed direction: `app → features → shared`. `shared` never imports from `features` or `app`.
-3. Between features: `inspection` may use `catalog` (types) and `xray` (the visualizer). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `catalog` imports from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
+3. Between features: `inspection` may use `catalog` (types), `xray` (the visualizer) and `sound` (`useSound`). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `catalog` and `sound` import from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
 4. Keep CSS Modules and tests next to the file they belong to.
 5. Optionally enforce rules 1–3 with ESLint (`no-restricted-imports` or `eslint-plugin-boundaries`).
 
@@ -81,14 +83,23 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │   │   ├── packages.ts            # Typed catalog (validated on load in dev)
 │   │   │   └── index.ts
 │   │   ├── inspection/
+│   │   │   ├── model/
+│   │   │   │   └── rattleReports.ts / .test.ts    # Report #1, the tired follow-ups, then "asleep"
 │   │   │   ├── components/
 │   │   │   │   ├── InspectionDesk.tsx / .module.css / .test.tsx   # Orchestrates the flow
+│   │   │   │   ├── RattleSlip.tsx / .module.css   # Clerk's note pinned to the stage after a shake
 │   │   │   │   ├── MetadataStrip.tsx / .module.css
 │   │   │   │   ├── RhymeTag.tsx / .module.css
 │   │   │   │   └── RevealCard.tsx / .module.css
 │   │   │   ├── hooks/
 │   │   │   │   ├── useInspectionPhase.ts              # guessing | scanning | revealed
+│   │   │   │   ├── useRattle.ts                       # Shake count + report slip, reset per package
 │   │   │   │   └── useInspectionPhase.test.ts
+│   │   │   └── index.ts
+│   │   ├── sound/
+│   │   │   ├── engine/soundEngine.ts          # Synthesised sounds; lazily creates the AudioContext
+│   │   │   ├── context/SoundContext.tsx / .test.tsx   # SoundProvider + useSound (off by default)
+│   │   │   ├── components/SoundToggle.tsx     # "Sound: Off/On" in the header
 │   │   │   └── index.ts
 │   │   └── xray/
 │   │       ├── components/
@@ -141,6 +152,7 @@ export interface UnclaimedPackage {
   status: 'UNCLAIMED';        // Always "UNCLAIMED"
   utilityScore: string;       // "0%", "-4%", "0.001% (as a paperweight)"
   rhyme: string;              // 4 lines, '\n'-separated. Shown BEFORE reveal. See §6 rules.
+  rattle: string;             // What the clerk hears when the wrapped package is shaken. Shown BEFORE reveal. See §6.3.
   title: string;              // Short deadpan name of the useless item
   description: string;        // What it is and why it cannot be used
   workshopNote: string;       // Bureaucratic elf note
@@ -174,12 +186,23 @@ revealed ──[Replay Scan]──▶ scanning (same package) ──▶ revealed
    - **Wrapped package** visual (`shape` + `wrappingVariant`).
    - **Rhyme** on a gift tag / parchment card.
    - A subtle prompt: *"Form a guess in your head."* (no input field).
+   - **Rattling:** clicking the wrapped package, or the secondary **"Rattle Package"** button, shakes it and pins a *Rattle report* slip to the stage corner for a few seconds. Report #1 is the package's own `rattle`; reports #2–#5 are the workshop growing tired of you ("Filed in triplicate.", "There is no warranty.", …); from #6 on the package "is pretending to be asleep" and neither moves nor makes a sound. The count resets with each new package; rattling is only possible before the reveal.
    - Primary CTA: **"Reveal Contents"**.
 
 ### Phase `scanning` (~1.0–1.4 s)
 
 - The X-ray sweep plays (see §8). Buttons are disabled.
 - `prefers-reduced-motion: reduce` → skip the sweep: cross-fade to the X-ray layer over 200 ms, then go straight to `revealed`.
+
+### Sound cues (only when sound is on)
+
+| Moment | Sound |
+|---|---|
+| Sound switched on | Switch tick |
+| Reveal Contents / Replay Scan | Scanner hum and rising whine for the sweep's duration, ending in a readout blip (short version under reduced motion) |
+| Scan finishes for the first time | Rubber-stamp thunk (not on replays) |
+| Rattle (while the package still moves) | A few uneven knocks that die away |
+| Next Unclaimed Package / New Package | Paper rustle |
 
 ### Phase `revealed`
 
@@ -225,12 +248,17 @@ The rhyme is the game. It must be **a fair riddle, not a description**. The goal
 
 The validation script enforces rule 1 automatically against `title` (§7); the rest need human/agent review of every entry.
 
-### 6.3 Workshop Note & X-Ray Label
+### 6.3 Rattle
+
+- One deadpan sentence or two about what shaking the package sounds like.
+- It is shown before the reveal, so the **concealment rules of §6.2 apply** (the validator checks it against `title`). It should add texture, not a second clue: if the rhyme already points at something, the rattle must not point at it too.
+
+### 6.4 Workshop Note & X-Ray Label
 
 - `workshopNote`: written by a tired North Pole logistics clerk. Dates, departments, shelf numbers, small grievances. One or two sentences.
 - `xrayLabel`: 2–3 `KEY: VALUE` pairs separated by ` // `, all caps. It may hint at the item, since the user only sees it after the reveal.
 
-### 6.4 Seed Data (`src/features/catalog/data/packages.json`)
+### 6.5 Seed Data (`src/features/catalog/data/packages.json`)
 
 The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 6, using all five shapes; the file itself is the source of truth.
 
@@ -289,6 +317,7 @@ Run it as `npm run validate` and also from `prebuild`. It uses the pure rules in
 - `id`s are unique and match `^unc-\d{3}$`; `lotNumber` matches the id's number (`LOT #001`).
 - `status === 'UNCLAIMED'`; `shape` is a valid `PackageShape` **and** is listed in `xray/shapes/supportedShapes.ts` (which `shapeRegistry.ts` is typed against); `wrappingVariant` is 1–5.
 - No field is empty or whitespace-only.
+- **Concealment check for `rattle`:** same rule as for the rhyme below.
 - `rhyme` has exactly 4 non-empty lines.
 - **Concealment check:** no word of 4+ letters from `title` (ignoring stop words such as *a, of, for, the, with*) appears in `rhyme`. Compare case-insensitively on whole words and simple stems (strip trailing *s / es / ed / ing*).
 - Warn, without failing, if any rhyme line is outside 7–9 syllables (a simple vowel-group heuristic is enough).

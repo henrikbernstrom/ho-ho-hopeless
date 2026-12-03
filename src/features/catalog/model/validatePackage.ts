@@ -27,6 +27,7 @@ const STRING_FIELDS = [
   'lotNumber',
   'utilityScore',
   'rhyme',
+  'rattle',
   'title',
   'description',
   'workshopNote',
@@ -151,6 +152,12 @@ export function validatePackage(input: unknown, index: number, options: Validati
       const leaks = findTitleLeaks(input.title, input.rhyme);
       if (leaks.length > 0) error('rhyme', `Gives the item away: uses title word(s) ${leaks.join(', ')}.`);
     }
+  }
+
+  // The rattle is also shown before the reveal, so it must not name the item either.
+  if (typeof input.rattle === 'string' && typeof input.title === 'string') {
+    const leaks = findTitleLeaks(input.title, input.rattle);
+    if (leaks.length > 0) error('rattle', `Gives the item away: uses title word(s) ${leaks.join(', ')}.`);
   }
 
   return { errors, warnings };

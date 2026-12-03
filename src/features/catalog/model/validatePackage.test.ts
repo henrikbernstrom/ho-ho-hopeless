@@ -52,6 +52,18 @@ describe('concealment check', () => {
   });
 });
 
+describe('rattle concealment', () => {
+  it('fails a rattle that gives the item away', () => {
+    const { errors } = validateCatalog([{ ...valid, rattle: 'A bookmark slides about.' }]);
+    expect(errors).toEqual([expect.objectContaining({ field: 'rattle', message: expect.stringContaining('bookmark') })]);
+  });
+
+  it('requires a rattle', () => {
+    const { rattle: _omitted, ...withoutRattle } = valid;
+    expect(validateCatalog([withoutRattle]).errors).toEqual([expect.objectContaining({ field: 'rattle' })]);
+  });
+});
+
 describe('countSyllables', () => {
   it('is close enough for tetrameter lines', () => {
     expect(countSyllables('I fold my arms and fall asleep.')).toBe(8);

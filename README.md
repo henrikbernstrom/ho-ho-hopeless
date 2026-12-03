@@ -19,7 +19,8 @@ The full specification is in [SPEC.md](SPEC.md).
 
 1. Add an entry to `src/features/catalog/data/packages.json`, continuing the `unc-NNN` / `LOT #NNN` numbering.
 2. Write the rhyme to SPEC §6.2: four lines of iambic tetrameter with true rhymes. It must not name or describe the item outright, and every line has to make sense after the reveal.
-3. Run `npm run validate`. It rejects rhymes that use words from the title, shapes without artwork, and malformed fields. It warns about lines that are probably too long or too short.
+3. Write a one-line `rattle`: what shaking the wrapped package sounds like. It is shown before the reveal too, so it follows the same rules and must not add a second clue.
+4. Run `npm run validate`. It rejects rhymes that use words from the title, shapes without artwork, and malformed fields. It warns about lines that are probably too long or too short.
 
 ## Deploying
 

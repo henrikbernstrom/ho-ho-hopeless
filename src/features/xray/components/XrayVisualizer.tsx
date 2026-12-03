@@ -16,9 +16,19 @@ export interface XrayVisualizerProps {
   scanRun: number;
   /** Fired once when the sweep (or the reduced-motion fade) has finished. */
   onScanEnd: () => void;
+  /** Increment to shake the wrapped package once. 0 = never shaken. */
+  shakeRun?: number;
 }
 
-export function XrayVisualizer({ shape, wrappingVariant, xrayLabel, scanState, scanRun, onScanEnd }: XrayVisualizerProps) {
+export function XrayVisualizer({
+  shape,
+  wrappingVariant,
+  xrayLabel,
+  scanState,
+  scanRun,
+  onScanEnd,
+  shakeRun = 0,
+}: XrayVisualizerProps) {
   const { Wrapped, Xray } = getShapeArt(shape);
 
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
@@ -35,7 +45,10 @@ export function XrayVisualizer({ shape, wrappingVariant, xrayLabel, scanState, s
       aria-label={scanState === 'revealed' ? `X-ray scan. ${xrayLabel}` : 'A wrapped, unclaimed package.'}
     >
       <div className={styles.wrapped}>
-        <Wrapped />
+        {/* Re-keyed on every shake so the wobble animation restarts. */}
+        <div key={shakeRun} className={shakeRun > 0 ? styles.shaking : styles.still} data-testid="wrapped-layer">
+          <Wrapped />
+        </div>
       </div>
       <div key={`xray-${scanRun}`} className={styles.xray} data-testid="xray-layer" onAnimationEnd={handleAnimationEnd}>
         <Xray />

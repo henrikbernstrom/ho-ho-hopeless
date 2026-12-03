@@ -16,6 +16,8 @@ export interface UnclaimedPackage {
   utilityScore: string;
   /** Exactly 4 lines separated by '\n'. Shown before the reveal; must not give the item away. */
   rhyme: string;
+  /** What the clerk hears when the wrapped package is shaken. Shown before the reveal; same concealment rules as the rhyme. */
+  rattle: string;
   /** Short deadpan name of the useless item. */
   title: string;
   /** What it is and why it cannot be used. */

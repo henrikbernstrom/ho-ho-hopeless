@@ -19,3 +19,10 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}

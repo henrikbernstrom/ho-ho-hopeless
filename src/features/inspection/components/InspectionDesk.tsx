@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { UnclaimedPackage } from '../../catalog';
+import { useSound } from '../../sound';
 import { XrayVisualizer, type ScanState } from '../../xray';
 import { Button } from '../../../shared';
 import { useInspectionPhase, type InspectionPhase } from '../hooks/useInspectionPhase';
+import { useRattle } from '../hooks/useRattle';
 import { MetadataStrip } from './MetadataStrip';
+import { RattleSlip } from './RattleSlip';
 import { RevealCard } from './RevealCard';
 import { RhymeTag } from './RhymeTag';
 import styles from './InspectionDesk.module.css';
@@ -24,6 +27,32 @@ const SCAN_STATE: Record<InspectionPhase, ScanState> = {
 export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDeskProps) {
   const { phase, hasRevealed, scanRun, reveal, scanEnd, replay } = useInspectionPhase(pkg.id);
   const scanning = phase === 'scanning';
+  const { play } = useSound();
+  const { report, shakeRun, rattle, dismiss } = useRattle(pkg.id, pkg.rattle);
+  const canRattle = phase === 'guessing';
+
+  const rattlePackage = useCallback(() => {
+    if (!canRattle) return;
+    // A package that is pretending to be asleep makes no sound.
+    if (rattle().moves) play('rattle');
+  }, [canRattle, rattle, play]);
+
+  const startScan = useCallback(() => {
+    dismiss();
+    play('scan');
+    reveal();
+  }, [dismiss, play, reveal]);
+
+  const replayScan = useCallback(() => {
+    play('scan');
+    replay();
+  }, [play, replay]);
+
+  // The stamp lands only the first time the contents are revealed, not on replays.
+  const finishScan = useCallback(() => {
+    if (!hasRevealed) play('stamp');
+    scanEnd();
+  }, [hasRevealed, play, scanEnd]);
 
   useEffect(() => {
     onScanningChange?.(scanning);
@@ -33,22 +62,25 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
   const primary =
     phase === 'revealed'
       ? { label: 'Next Unclaimed Package', onClick: onNext }
-      : { label: scanning ? 'Scanning…' : 'Reveal Contents', onClick: reveal };
+      : { label: scanning ? 'Scanning…' : 'Reveal Contents', onClick: startScan };
 
   return (
     <div className={styles.desk}>
       <MetadataStrip status={pkg.status} lotNumber={pkg.lotNumber} utilityScore={pkg.utilityScore} />
 
       <div className={styles.columns}>
-        <div className={styles.stageColumn}>
+        {/* Clicking the wrapped package rattles it (the Rattle button below is the keyboard route). */}
+        <div className={`${styles.stageColumn} ${canRattle ? styles.rattleable : ''}`} onClick={rattlePackage}>
           <XrayVisualizer
             shape={pkg.shape}
             wrappingVariant={pkg.wrappingVariant}
             xrayLabel={pkg.xrayLabel}
             scanState={SCAN_STATE[phase]}
             scanRun={scanRun}
-            onScanEnd={scanEnd}
+            onScanEnd={finishScan}
+            shakeRun={shakeRun}
           />
+          {report && <RattleSlip report={report} />}
         </div>
 
         <div className={styles.textColumn}>
@@ -68,8 +100,13 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
           <Button onClick={primary.onClick} inactive={scanning}>
             {primary.label}
           </Button>
+          {!hasRevealed && (
+            <Button variant="secondary" onClick={rattlePackage} inactive={scanning}>
+              Rattle Package
+            </Button>
+          )}
           {hasRevealed && (
-            <Button variant="secondary" onClick={replay} inactive={scanning}>
+            <Button variant="secondary" onClick={replayScan} inactive={scanning}>
               Replay Scan
             </Button>
           )}
@@ -77,7 +114,13 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
       </div>
 
       <p className="visually-hidden" aria-live="polite">
-        {scanning ? 'Scanning package.' : phase === 'revealed' ? `Contents revealed: ${pkg.title}.` : ''}
+        {scanning
+          ? 'Scanning package.'
+          : phase === 'revealed'
+            ? `Contents revealed: ${pkg.title}.`
+            : report
+              ? `Rattle report: ${report.text}`
+              : ''}
       </p>
     </div>
   );

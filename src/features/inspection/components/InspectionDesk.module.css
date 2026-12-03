@@ -15,6 +15,15 @@
 
 .stageColumn {
   grid-area: stage;
+  position: relative;
+}
+
+.rattleable {
+  cursor: grab;
+}
+
+.rattleable:active {
+  cursor: grabbing;
 }
 
 .textColumn {
