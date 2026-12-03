@@ -232,7 +232,7 @@ The validation script enforces rule 1 automatically against `title` (§7); the r
 
 ### 6.4 Seed Data (`src/features/catalog/data/packages.json`)
 
-The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 10 (two per shape, all five shapes drawn); the file itself is the source of truth.
+The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 6, using all five shapes; the file itself is the source of truth.
 
 ```json
 [
