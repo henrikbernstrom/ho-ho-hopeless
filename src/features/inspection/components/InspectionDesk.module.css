@@ -1,17 +1,34 @@
 .desk {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .columns {
   display: grid;
-  gap: var(--space-8);
+  grid-template-areas:
+    'stage'
+    'text'
+    'actions';
+  gap: var(--space-6);
   align-items: start;
 }
 
+.stageColumn {
+  grid-area: stage;
+}
+
 .textColumn {
+  grid-area: text;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
+}
+
+.tagGroup {
+  display: grid;
+  gap: var(--space-4);
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .prompt {
@@ -21,18 +38,40 @@
 }
 
 .actions {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
+/* Side by side: the scanner controls sit under the stage, so the rhyme and the reveal card get the
+   whole right column (the rhyme stays in view after the reveal). The stage column is sized from the
+   viewport height (4:3 stage + buttons + page chrome) and capped at 45% of the width; the text column
+   takes the rest, so the reveal card wraps less and the desk fits on screen. */
 @media (min-width: 56rem) {
   .columns {
-    grid-template-columns: 1.1fr 1fr;
-  }
+    --stage-width: clamp(18rem, calc((100svh - 19rem) * 4 / 3), 45%);
 
-  .stageColumn {
-    position: sticky;
-    top: var(--space-6);
+    grid-template-areas:
+      'stage text'
+      'actions text';
+    grid-template-columns: var(--stage-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-8);
+    row-gap: var(--space-4);
+  }
+}
+
+/* Medium widths: the text column needs the room more than the stage does. */
+@media (min-width: 56rem) and (max-width: 72rem) {
+  .columns {
+    --stage-width: clamp(18rem, calc((100svh - 19rem) * 4 / 3), 38%);
+  }
+}
+
+/* Short, wide windows (small laptops): a little less air in the text column. */
+@media (min-width: 56rem) and (max-height: 720px) {
+  .textColumn {
+    gap: var(--space-3);
   }
 }

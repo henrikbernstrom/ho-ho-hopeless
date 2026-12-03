@@ -1,16 +1,26 @@
 .page {
-  max-width: 68rem;
+  max-width: 88rem;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6) var(--space-12);
+  padding: var(--space-6) var(--space-6) var(--space-8);
 }
 
 .main {
-  padding-top: var(--space-8);
+  padding-top: var(--space-6);
 }
 
 .footer {
-  margin-top: var(--space-12);
+  margin-top: var(--space-8);
   font-size: var(--text-xs);
   text-align: center;
   color: var(--color-ink-soft);
+}
+
+@media (min-width: 56rem) and (max-height: 720px) {
+  .page {
+    padding-top: var(--space-4);
+  }
+
+  .main {
+    padding-top: var(--space-4);
+  }
 }

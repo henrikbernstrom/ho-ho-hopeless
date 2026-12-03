@@ -52,24 +52,27 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
         </div>
 
         <div className={styles.textColumn}>
-          <RhymeTag rhyme={pkg.rhyme} />
+          {/* The tag hugs its rhyme; the prompt is centred under the tag, not the column. */}
+          <div className={styles.tagGroup}>
+            <RhymeTag rhyme={pkg.rhyme} />
+            {!hasRevealed && <p className={styles.prompt}>Form a guess in your head.</p>}
+          </div>
 
-          {hasRevealed ? (
+          {hasRevealed && (
             <RevealCard title={pkg.title} description={pkg.description} workshopNote={pkg.workshopNote} />
-          ) : (
-            <p className={styles.prompt}>Form a guess in your head.</p>
           )}
 
-          <div className={styles.actions}>
-            <Button onClick={primary.onClick} inactive={scanning}>
-              {primary.label}
+        </div>
+
+        <div className={styles.actions}>
+          <Button onClick={primary.onClick} inactive={scanning}>
+            {primary.label}
+          </Button>
+          {hasRevealed && (
+            <Button variant="secondary" onClick={replay} inactive={scanning}>
+              Replay Scan
             </Button>
-            {hasRevealed && (
-              <Button variant="secondary" onClick={replay} inactive={scanning}>
-                Replay Scan
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
