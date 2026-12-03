@@ -55,7 +55,9 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 ├── public/
 │   └── favicon.svg
 ├── scripts/
-│   └── validate-packages.ts          # Run in CI / prebuild; see §7
+│   ├── validate-packages.ts          # Run in CI / prebuild; see §7
+│   ├── check-dist.ts                 # postbuild: dist/ is self-contained
+│   └── deploy-s3.sh                  # Upload dist/ to S3 with cache headers
 ├── src/
 │   ├── app/
 │   │   ├── main.tsx
@@ -96,8 +98,8 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │       │   ├── BoxSquare.tsx      # Each exports { Wrapped, Xray } SVG components
 │   │       │   ├── Cylinder.tsx
 │   │       │   ├── Envelope.tsx
-│   │       │   ├── BoxTall.tsx        # Added when content needs it
-│   │       │   ├── Irregular.tsx      # Added when content needs it
+│   │       │   ├── BoxTall.tsx
+│   │       │   ├── Irregular.tsx      # Gathered, tied bundle
 │   │       │   ├── parts.tsx          # Shared SVG pieces: paper pattern, bow, X-ray film, dimensions, callouts
 │   │       │   ├── shapes.module.css
 │   │       │   ├── types.ts           # ShapeArt, shared viewBox
@@ -230,7 +232,7 @@ The validation script enforces rule 1 automatically against `title` (§7); the r
 
 ### 6.4 Seed Data (`src/features/catalog/data/packages.json`)
 
-Start with exactly these 3 packages. They cover three shapes (`envelope`, `cylinder`, `box-square`). Build those three shape SVGs first; add `box-tall` and `irregular` when content uses them.
+The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 10 (two per shape, all five shapes drawn); the file itself is the source of truth.
 
 ```json
 [
@@ -323,4 +325,4 @@ Warm parchment, postal-stamp red, pine green, ink brown; X-ray mode uses near-bl
 4. **X-ray:** `envelope`, `cylinder` and `box-square` shapes (wrapped + X-ray), wrapping variants, `XrayVisualizer` with sweep, beam, replay and the reduced-motion fallback.
 5. **Inspection:** `useInspectionPhase`, `MetadataStrip`, `RhymeTag`, `RevealCard`, `InspectionDesk`. Assemble in `App.tsx` with the `Header`.
 6. **Content expansion (later):** Add packages in small batches. Every rhyme must meet §6.2; review each batch for meter, true rhymes and concealment before merging. Add `box-tall` / `irregular` shapes when the first package needs them.
-7. **Static build:** `npm run build`. Check that `dist/` works offline and when served from a static S3 bucket (relative `base` in `vite.config.ts`).
+7. **Static build:** `npm run build`. Check that `dist/` works offline and when served from a static S3 bucket (relative `base` in `vite.config.ts`). `scripts/check-dist.ts` runs after every build and fails on absolute paths, remote resources or missing assets; `scripts/deploy-s3.sh` uploads with long-lived caching for hashed assets and `no-cache` for `index.html`.

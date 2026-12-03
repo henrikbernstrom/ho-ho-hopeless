@@ -1,0 +1,36 @@
+# Ho Ho Hopeless
+
+A deliberately useless static web app. A forgotten corner of Santa's workshop holds packages nobody wished for. Read the rhyme, guess the contents in your head, then X-ray the package to see how pointless it is.
+
+The full specification is in [SPEC.md](SPEC.md).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run typecheck` | TypeScript project check |
+| `npm run validate` | Checks `packages.json` against the content rules (SPEC §7) |
+| `npm run build` | Validates the catalog, builds `dist/`, then checks that `dist/` is self-contained |
+| `npm run preview` | Serves the built `dist/` locally |
+
+## Adding a package
+
+1. Add an entry to `src/features/catalog/data/packages.json`, continuing the `unc-NNN` / `LOT #NNN` numbering.
+2. Write the rhyme to SPEC §6.2: four lines of iambic tetrameter with true rhymes. It must not name or describe the item outright, and every line has to make sense after the reveal.
+3. Run `npm run validate`. It rejects rhymes that use words from the title, shapes without artwork, and malformed fields. It warns about lines that are probably too long or too short.
+
+## Deploying
+
+`dist/` uses relative paths only and loads nothing from other hosts. It works from any static host, from an S3 key prefix, and offline. `npm run build` checks this every time.
+
+To deploy to an S3 bucket set up for static website hosting (requires the AWS CLI):
+
+```sh
+npm run build
+scripts/deploy-s3.sh my-bucket            # bucket root
+scripts/deploy-s3.sh my-bucket hopeless   # or under a key prefix
+```
+
+Hashed assets are cached for a year. `index.html` is revalidated on every visit.

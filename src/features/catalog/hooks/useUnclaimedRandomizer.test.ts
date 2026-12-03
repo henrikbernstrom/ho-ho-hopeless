@@ -61,17 +61,17 @@ describe('useUnclaimedRandomizer', () => {
     const { result } = renderHook(() => useUnclaimedRandomizer(packages, random));
 
     const shown = [result.current.current.id];
-    expect(result.current.total).toBe(3);
+    expect(result.current.total).toBe(packages.length);
     expect(result.current.seenCount).toBe(1);
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 1; i < packages.length * 3; i++) {
       act(() => result.current.next());
       shown.push(result.current.current.id);
     }
 
-    expect(new Set(shown.slice(0, 3)).size).toBe(3);
+    expect(new Set(shown.slice(0, packages.length)).size).toBe(packages.length);
     shown.slice(1).forEach((id, i) => expect(id).not.toBe(shown[i]));
     expect(result.current.seenCount).toBeGreaterThanOrEqual(1);
-    expect(result.current.seenCount).toBeLessThanOrEqual(3);
+    expect(result.current.seenCount).toBeLessThanOrEqual(packages.length);
   });
 });

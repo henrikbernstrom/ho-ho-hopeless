@@ -11,6 +11,8 @@
     "test:watch": "vitest",
     "prebuild": "npm run validate",
     "build": "tsc -b && vite build",
+    "postbuild": "npm run check:dist",
+    "check:dist": "tsx scripts/check-dist.ts",
     "preview": "vite preview"
   },
   "dependencies": {
