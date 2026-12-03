@@ -30,7 +30,8 @@ function Wrapped() {
       <path d={RUFFLE} fill={fill} />
       <path className={s.shade} d={RUFFLE} />
       <path className={s.crease} d="M192 60 C194 80, 194 92, 196 104 M210 60 C208 80, 206 92, 204 104" />
-      <rect className={s.ribbon} x={181} y={97} width={38} height={12} rx={4} />
+      {/* Ribbon cinched around the neck, following its curve */}
+      <path className={s.ribbon} d="M181 99 C193 104, 207 104, 219 99 L217 109 C206 113, 194 113, 183 109 Z" />
       <Bow x={200} y={104} />
     </WrappedSvg>
   );

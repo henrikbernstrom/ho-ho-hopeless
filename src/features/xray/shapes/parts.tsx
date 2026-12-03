@@ -14,17 +14,31 @@ export function PaperPattern({ id }: { id: string }) {
   );
 }
 
-/** A bow whose knot sits at (x, y). */
+/**
+ * A tied bow whose knot sits just above (x, y). Drawn around the origin and translated:
+ * notched ribbon tails behind, two teardrop loops that pinch into the knot (each with a darker
+ * inner fold and a soft highlight), and a small cushion-shaped knot on top. Slightly asymmetric
+ * on purpose, so it reads as tied by hand rather than stamped.
+ */
 export function Bow({ x, y }: { x: number; y: number }) {
   return (
-    <g>
-      <path className={s.ribbonTail} d={`M${x} ${y} C ${x - 10} ${y + 16}, ${x - 26} ${y + 22}, ${x - 30} ${y + 34}`} />
-      <path className={s.ribbonTail} d={`M${x} ${y} C ${x + 10} ${y + 16}, ${x + 26} ${y + 22}, ${x + 30} ${y + 34}`} />
-      <ellipse className={s.ribbon} cx={x - 22} cy={y - 12} rx={24} ry={12} transform={`rotate(-22 ${x - 22} ${y - 12})`} />
-      <ellipse className={s.ribbon} cx={x + 22} cy={y - 12} rx={24} ry={12} transform={`rotate(22 ${x + 22} ${y - 12})`} />
-      <ellipse className={s.ribbonShade} cx={x - 20} cy={y - 11} rx={10} ry={4} transform={`rotate(-22 ${x - 20} ${y - 11})`} />
-      <ellipse className={s.ribbonShade} cx={x + 20} cy={y - 11} rx={10} ry={4} transform={`rotate(22 ${x + 20} ${y - 11})`} />
-      <circle className={s.ribbon} cx={x} cy={y - 4} r={9} />
+    <g transform={`translate(${x} ${y - 5})`}>
+      {/* Tails: tapered ribbon with a fishtail notch at the end */}
+      <path className={s.ribbon} d="M-3 2 C-9 14, -15 25, -25 37 L-18 35 L-15 43 C-7 31, -1 17, 4 4 Z" />
+      <path className={s.ribbon} d="M3 2 C9 13, 17 22, 29 32 L22 33 L22 41 C12 30, 4 18, -3 5 Z" />
+      <path className={s.ribbonFold} d="M-1 4 C-5 14, -10 24, -17 34 L-15 36 C-8 27, -3 17, 1 6 Z" />
+
+      {/* Loops */}
+      <path className={s.ribbon} d="M-3 -1 C-13 -21, -38 -28, -44 -15 C-48 -4, -30 5, -3 3 Z" />
+      <path className={s.ribbon} d="M3 -1 C14 -22, 40 -26, 45 -13 C48 -2, 29 5, 3 3 Z" />
+      <path className={s.ribbonFold} d="M-4 0 C-14 -12, -30 -16, -36 -11 C-30 -6, -16 -2, -4 2 Z" />
+      <path className={s.ribbonFold} d="M4 0 C15 -12, 31 -15, 37 -9 C30 -5, 16 -2, 4 2 Z" />
+      <path className={s.ribbonHighlight} d="M-13 -13 C-21 -18, -31 -19, -37 -14" />
+      <path className={s.ribbonHighlight} d="M13 -13 C22 -18, 32 -18, 38 -12" />
+
+      {/* Knot */}
+      <path className={s.ribbon} d="M-7 -6 C-3 -8, 3 -8, 7 -6 C9 -2, 9 3, 7 6 C3 8, -3 8, -7 6 C-9 3, -9 -2, -7 -6 Z" />
+      <path className={s.ribbonCrease} d="M-2.5 -5 C-1 -1.5, -1 2, -2.5 5 M2.5 -5 C3.5 -1.5, 3.5 2, 2.5 5" />
     </g>
   );
 }
