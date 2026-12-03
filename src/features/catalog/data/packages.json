@@ -1,0 +1,41 @@
+[
+  {
+    "id": "unc-001",
+    "lotNumber": "LOT #001",
+    "status": "UNCLAIMED",
+    "utilityScore": "0%",
+    "rhyme": "I'm slender, loyal, flat and true;\nI mark the spot you wandered to.\nBut this tale has no spine to bend —\nIt's breathed, not bound, from end to end.",
+    "title": "A Leather Bookmark for Audiobooks",
+    "description": "Hand-stitched from genuine synthetic leather with a brass-effect tassel. Engineered to sit precisely between chapter 4 and chapter 5 of an MP3 file. Compatible with all major streaming formats in the sense that it does not interfere with any of them.",
+    "workshopNote": "Returned by Quality Control, Dec 2011. Tester spent six hours trying to insert it into a pair of headphones. Tester has been reassigned.",
+    "xrayLabel": "MATERIAL: FAUX LEATHER // PAGES DETECTED: 0 // COMPATIBILITY: NONE",
+    "shape": "envelope",
+    "wrappingVariant": 2
+  },
+  {
+    "id": "unc-002",
+    "lotNumber": "LOT #002",
+    "status": "UNCLAIMED",
+    "utilityScore": "0% (100% at noon)",
+    "rhyme": "I'm dauntless when the day is fair\nAnd chase off gloom that isn't there;\nBut when the dark comes, cold and deep,\nI fold my arms and fall asleep.",
+    "title": "A Solar-Powered Torch",
+    "description": "A rugged aluminium torch with a high-efficiency solar panel and no battery whatsoever. Delivers a brilliant 300-lumen beam under direct sunlight, when you can already see perfectly well, and switches off at dusk to save power for the following noon.",
+    "workshopNote": "Tested in the Polar Night Division, December through January. No reading obtained. Filed under 'Seasonal (wrong season)'.",
+    "xrayLabel": "OUTPUT AT 00:00: 0 LM // OUTPUT AT 12:00: UNNECESSARY // CELL: ABSENT",
+    "shape": "cylinder",
+    "wrappingVariant": 4
+  },
+  {
+    "id": "unc-003",
+    "lotNumber": "LOT #003",
+    "status": "UNCLAIMED",
+    "utilityScore": "-2% (wastes hot water)",
+    "rhyme": "They dip me in, then pause, then stare,\nAnd dip again with hopeful care.\nI'm sealed against the thing I'm for:\nI rise as dry as just before.",
+    "title": "A Box of Twenty Waterproof Tea Bags",
+    "description": "Premium Assam leaves, hermetically sealed inside a triple-laminated, fully waterproof pouch for guaranteed freshness. The leaves stay fresh indefinitely because no water can ever reach them. Each bag can be reused forever, as it is never actually used.",
+    "workshopNote": "Steeped for 72 hours by Beverage Testing, Shelf 4B. Water remained water. Kettle has filed a complaint.",
+    "xrayLabel": "MOISTURE INGRESS: 0.000% // INFUSION: REFUSED // SEAL: PERFECT",
+    "shape": "box-square",
+    "wrappingVariant": 1
+  }
+]

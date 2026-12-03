@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import seed from '../data/packages.json';
+import { countSyllables, findTitleLeaks, validateCatalog } from './validatePackage';
+
+const valid = seed[0]!;
+
+describe('validateCatalog', () => {
+  it('accepts the seed catalog without errors or warnings', () => {
+    expect(validateCatalog(seed)).toEqual({ errors: [], warnings: [] });
+  });
+
+  it('rejects non-arrays and empty catalogs', () => {
+    expect(validateCatalog({}).errors).toHaveLength(1);
+    expect(validateCatalog([]).errors).toHaveLength(1);
+  });
+
+  it('flags duplicate ids, a mismatched lot number and bad enums', () => {
+    const { errors } = validateCatalog([
+      valid,
+      { ...valid, lotNumber: 'LOT #002', shape: 'sphere', wrappingVariant: 6, status: 'CLAIMED' },
+    ]);
+    const fields = errors.map((e) => e.field);
+    expect(fields).toEqual(expect.arrayContaining(['id', 'lotNumber', 'shape', 'wrappingVariant', 'status']));
+  });
+
+  it('flags empty fields and the wrong number of rhyme lines', () => {
+    const { errors } = validateCatalog([{ ...valid, description: '  ', rhyme: 'One line\nTwo lines' }]);
+    expect(errors.map((e) => e.field)).toEqual(expect.arrayContaining(['description', 'rhyme']));
+  });
+});
+
+describe('concealment check', () => {
+  it('catches title words, including simple inflections', () => {
+    expect(findTitleLeaks('A Solar-Powered Torch', 'I power up\nwith torches bright')).toEqual(['power', 'torches']);
+  });
+
+  it('ignores short and stop words from the title', () => {
+    expect(findTitleLeaks('A Box of Tea Bags with Love', 'A box with tea')).toEqual([]);
+  });
+
+  it('fails a rhyme that gives the item away', () => {
+    const { errors } = validateCatalog([{ ...valid, rhyme: valid.rhyme.replace('spine', 'bookmark') }]);
+    expect(errors).toEqual([expect.objectContaining({ field: 'rhyme', message: expect.stringContaining('bookmark') })]);
+  });
+});
+
+describe('countSyllables', () => {
+  it('is close enough for tetrameter lines', () => {
+    expect(countSyllables('I fold my arms and fall asleep.')).toBe(8);
+    expect(countSyllables('I rise as dry as just before.')).toBe(8);
+    expect(countSyllables('A little candle')).toBe(5);
+  });
+});

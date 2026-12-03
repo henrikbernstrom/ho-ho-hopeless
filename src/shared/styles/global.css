@@ -1,0 +1,57 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--color-ink);
+  background-color: var(--color-parchment);
+  /* Dusty paper: faint fibres + a vignette, no image assets needed. */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, #b8a27a33 100%),
+    repeating-linear-gradient(17deg, #0000 0 3px, #8a6d4508 3px 4px),
+    repeating-linear-gradient(-23deg, #0000 0 5px, #8a6d4506 5px 6px);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--color-stamp-red);
+  outline-offset: 3px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
