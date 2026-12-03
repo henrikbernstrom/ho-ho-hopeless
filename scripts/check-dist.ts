@@ -41,7 +41,21 @@ if (!existsSync(indexPath)) {
 }
 
 const html = readFileSync(indexPath, 'utf8');
-for (const [, ref] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) checkRef(ref!, indexPath);
+// rel="canonical" is metadata (never fetched by the page), so it may and should be absolute.
+const loadable = html.replace(/<link\s+rel="canonical"[^>]*>/g, '');
+for (const [, ref] of loadable.matchAll(/\s(?:src|href)="([^"]+)"/g)) checkRef(ref!, indexPath);
+
+// Link previews: crawlers need absolute URLs, and the image must actually ship.
+if (html.includes('%VITE_')) errors.push('index.html: unreplaced %VITE_…% placeholder (is VITE_SITE_URL set?)');
+for (const [, property, url] of html.matchAll(/<meta\s+(?:property|name)="(og:image|twitter:image|og:url)"\s+content="([^"]*)"/g)) {
+  if (!/^https:\/\//.test(url!)) {
+    errors.push(`index.html: ${property} must be an absolute https URL, got "${url}"`);
+  } else if (property !== 'og:url') {
+    const file = new URL(url!).pathname.split('/').pop()!;
+    if (!existsSync(join(dist, file))) errors.push(`index.html: ${property} points to ${file}, which is not in dist/`);
+  }
+}
+if (!/property="og:image"/.test(html)) errors.push('index.html: missing og:image');
 
 const files = walk(dist);
 for (const file of files.filter((f) => f.endsWith('.css'))) {

@@ -4,8 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A forgotten corner of Santa's workshop, full of gifts nobody can use." />
+    <meta name="description" content="A forgotten corner of Santa's workshop, full of gifts nobody can use. Read the rhyme, guess what's inside, then X-ray the package." />
+    <meta name="theme-color" content="#f3e9d2" />
     <title>Ho Ho Hopeless</title>
+
+    <!-- Link previews (Open Graph / Twitter). Image URLs must be absolute: VITE_SITE_URL is set in
+         .env.production and overridden by the deploy workflow. -->
+    <link rel="canonical" href="%VITE_SITE_URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ho Ho Hopeless" />
+    <meta property="og:title" content="Ho Ho Hopeless" />
+    <meta property="og:description" content="Read the rhyme. Guess what's inside. X-ray the package. It's always useless." />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A polka-dot gift half wrapped, half X-rayed, next to the title Ho Ho Hopeless." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ho Ho Hopeless" />
+    <meta name="twitter:description" content="Read the rhyme. Guess what's inside. X-ray the package. It's always useless." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%og-image.jpg" />
+    <meta name="twitter:image:alt" content="A polka-dot gift half wrapped, half X-rayed, next to the title Ho Ho Hopeless." />
   </head>
   <body>
     <div id="root"></div>

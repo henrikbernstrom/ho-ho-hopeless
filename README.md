@@ -28,6 +28,12 @@ The site is published to GitHub Pages by `.github/workflows/deploy-pages.yml` on
 
 `dist/` uses relative paths only and loads nothing from other hosts. It works under the `/<repo>/` subpath GitHub Pages uses, from any other static host, and offline.
 
+### Link previews
+
+`index.html` carries Open Graph and Twitter tags, so shared links show a large preview card. Their URLs must be absolute. They come from `VITE_SITE_URL`: `.env.production` has the default, and the Pages workflow passes the URL GitHub Pages reports. The image is `public/og-image.jpg` (1200×630). Its source is `scripts/og/og-image.html`, and `scripts/render-og-image.sh` re-renders it (needs macOS and Google Chrome). The post-build check fails if a preview URL isn't absolute or the image is missing.
+
+Chat apps cache previews. After a change, a link that was shared before may keep its old card for a while.
+
 ### Alternative: S3
 
 `scripts/deploy-s3.sh` uploads `dist/` to an S3 bucket set up for static website hosting (requires the AWS CLI):
