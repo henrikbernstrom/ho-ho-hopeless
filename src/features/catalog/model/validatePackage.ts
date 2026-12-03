@@ -12,6 +12,11 @@ export interface ValidationIssue {
   message: string;
 }
 
+export interface ValidationOptions {
+  /** Shapes that have artwork in the xray feature. When given, packages using any other shape are rejected. */
+  supportedShapes?: readonly string[];
+}
+
 export interface CatalogReport {
   errors: ValidationIssue[];
   warnings: ValidationIssue[];
@@ -93,7 +98,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function validatePackage(input: unknown, index: number): CatalogReport {
+export function validatePackage(input: unknown, index: number, options: ValidationOptions = {}): CatalogReport {
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
@@ -115,6 +120,8 @@ export function validatePackage(input: unknown, index: number): CatalogReport {
 
   if (!PACKAGE_SHAPES.includes(input.shape as never)) {
     error('shape', `Must be one of ${PACKAGE_SHAPES.join(', ')}.`);
+  } else if (options.supportedShapes && !options.supportedShapes.includes(input.shape as string)) {
+    error('shape', `No artwork for "${input.shape}" yet. Add it to src/features/xray/shapes first.`);
   }
 
   if (!WRAPPING_VARIANTS.includes(input.wrappingVariant as never)) {
@@ -149,7 +156,7 @@ export function validatePackage(input: unknown, index: number): CatalogReport {
   return { errors, warnings };
 }
 
-export function validateCatalog(input: unknown): CatalogReport {
+export function validateCatalog(input: unknown, options: ValidationOptions = {}): CatalogReport {
   if (!Array.isArray(input)) {
     return { errors: [{ ref: 'catalog', message: 'Catalog must be a JSON array.' }], warnings: [] };
   }
@@ -161,7 +168,7 @@ export function validateCatalog(input: unknown): CatalogReport {
   const seen = new Set<string>();
 
   input.forEach((entry, index) => {
-    const { errors, warnings } = validatePackage(entry, index);
+    const { errors, warnings } = validatePackage(entry, index, options);
     report.errors.push(...errors);
     report.warnings.push(...warnings);
 

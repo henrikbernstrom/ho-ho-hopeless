@@ -1,0 +1,85 @@
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse at 50% 40%, #fffaf0 0%, var(--color-parchment-deep) 75%);
+  box-shadow:
+    inset 0 0 0 6px var(--color-parchment),
+    inset 0 0 0 7px var(--color-paper-shadow),
+    var(--shadow-card);
+}
+
+.wrapped,
+.xray {
+  position: absolute;
+  inset: 0;
+}
+
+.wrapped svg,
+.xray svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.xray {
+  z-index: 2;
+  background: var(--color-xray-bg);
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-scan-state='scanning'] .xray {
+  animation: xray-sweep var(--duration-sweep) var(--ease-sweep) forwards;
+}
+
+[data-scan-state='revealed'] .xray {
+  clip-path: inset(0 0 0 0);
+}
+
+.readout {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 3%;
+  margin: 0;
+  padding: 0.35em 0.6em;
+  border: 1px solid #5ff2ff44;
+  border-radius: var(--radius-sm);
+  background: #0b1418e6;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.6vw, 0.75rem);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--color-xray-phosphor);
+  text-shadow: var(--glow-phosphor);
+}
+
+@keyframes xray-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes xray-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: no sweep, a short cross-fade instead (overrides the global near-zero duration). */
+@media (prefers-reduced-motion: reduce) {
+  [data-scan-state='scanning'] .xray {
+    clip-path: inset(0 0 0 0);
+    animation: xray-fade 200ms ease-out forwards !important;
+  }
+}

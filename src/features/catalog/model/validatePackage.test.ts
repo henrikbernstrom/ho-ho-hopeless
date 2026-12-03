@@ -23,6 +23,14 @@ describe('validateCatalog', () => {
     expect(fields).toEqual(expect.arrayContaining(['id', 'lotNumber', 'shape', 'wrappingVariant', 'status']));
   });
 
+  it('rejects shapes that have no artwork when supported shapes are given', () => {
+    const entry = { ...valid, shape: 'irregular' };
+    expect(validateCatalog([entry]).errors).toEqual([]);
+    expect(validateCatalog([entry], { supportedShapes: ['envelope'] }).errors).toEqual([
+      expect.objectContaining({ field: 'shape', message: expect.stringContaining('No artwork') }),
+    ]);
+  });
+
   it('flags empty fields and the wrong number of rhyme lines', () => {
     const { errors } = validateCatalog([{ ...valid, description: '  ', rhyme: 'One line\nTwo lines' }]);
     expect(errors.map((e) => e.field)).toEqual(expect.arrayContaining(['description', 'rhyme']));

@@ -1,0 +1,31 @@
+.beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #e9fdff;
+  box-shadow:
+    0 0 6px 1px var(--color-xray-phosphor),
+    0 0 22px 6px #5ff2ff88,
+    0 0 60px 16px #5ff2ff33;
+  pointer-events: none;
+  animation: beam-sweep var(--duration-sweep) var(--ease-sweep) forwards;
+}
+
+@keyframes beam-sweep {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam {
+    display: none;
+  }
+}

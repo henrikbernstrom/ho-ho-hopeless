@@ -16,6 +16,6 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "scripts", "src/features/catalog/model"],
+  "include": ["vite.config.ts", "scripts", "src/features/catalog/model", "src/features/xray/shapes/supportedShapes.ts"],
   "exclude": ["src/**/*.test.ts"]
 }

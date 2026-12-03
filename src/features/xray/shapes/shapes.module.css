@@ -1,0 +1,105 @@
+/* ---- Wrapped layer: colours come from wrapping/wrappingVariants.css ---- */
+.paperBase {
+  fill: var(--paper);
+}
+
+.patternDots {
+  fill: var(--paper-pattern);
+  opacity: var(--dots-opacity);
+}
+
+.patternStripes {
+  fill: none;
+  stroke: var(--paper-pattern);
+  stroke-width: 4;
+  opacity: var(--stripes-opacity);
+}
+
+.ribbon {
+  fill: var(--ribbon);
+  stroke: var(--ribbon-shadow);
+  stroke-width: 1.5;
+}
+
+.ribbonTail {
+  fill: none;
+  stroke: var(--ribbon);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.ribbonShade {
+  fill: var(--ribbon-shadow);
+}
+
+.shade {
+  fill: #000;
+  opacity: 0.12;
+}
+
+.highlight {
+  fill: #fff;
+  opacity: 0.14;
+}
+
+.crease {
+  fill: none;
+  stroke: #000;
+  stroke-width: 1.5;
+  opacity: 0.18;
+}
+
+.groundShadow {
+  fill: var(--color-ink);
+  opacity: 0.16;
+}
+
+/* ---- X-ray layer ---- */
+.xrayBg {
+  fill: var(--color-xray-bg);
+}
+
+.xrayGridLine {
+  fill: none;
+  stroke: var(--color-xray-grid);
+  stroke-width: 1;
+}
+
+.tick {
+  stroke: var(--color-xray-phosphor);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--color-xray-phosphor);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px var(--color-xray-phosphor));
+}
+
+.dashed {
+  stroke-dasharray: 6 5;
+  opacity: 0.7;
+}
+
+.contents {
+  fill: #3cf0a01f;
+  stroke: var(--color-xray-emerald);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px var(--color-xray-emerald));
+}
+
+.annotation {
+  fill: none;
+  stroke: var(--color-xray-phosphor);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+.text {
+  fill: var(--color-xray-phosphor);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}

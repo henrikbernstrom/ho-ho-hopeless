@@ -1,0 +1,38 @@
+.desk {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.textColumn {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.prompt {
+  font-style: italic;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 56rem) {
+  .columns {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .stageColumn {
+    position: sticky;
+    top: var(--space-6);
+  }
+}

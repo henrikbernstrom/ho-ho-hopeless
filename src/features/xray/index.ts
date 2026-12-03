@@ -1,2 +1,2 @@
-// Public API of the xray feature (package visuals + scanner sweep). Built in roadmap step 4.
-export {};
+export { XrayVisualizer, type ScanState, type XrayVisualizerProps } from './components/XrayVisualizer';
+export { SUPPORTED_SHAPES, type SupportedShape } from './shapes/supportedShapes';

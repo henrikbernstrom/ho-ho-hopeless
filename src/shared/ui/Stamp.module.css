@@ -1,0 +1,23 @@
+.stamp {
+  display: inline-block;
+  padding: 0.15em 0.55em;
+  border: 3px double currentColor;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  opacity: 0.85;
+  /* Uneven ink */
+  mask-image: repeating-linear-gradient(115deg, #000 0 7px, #000c 7px 9px, #000 9px 15px);
+}
+
+.red {
+  color: var(--color-stamp-red);
+}
+
+.green {
+  color: var(--color-pine);
+}

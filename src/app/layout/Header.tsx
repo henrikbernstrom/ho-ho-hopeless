@@ -13,7 +13,7 @@ export function Header({ onNewPackage, newPackageDisabled }: HeaderProps) {
         <p className={`${styles.department} mono`}>North Pole · Dept. of Unclaimed Goods</p>
         <h1 className={styles.title}>Ho Ho Hopeless</h1>
       </div>
-      <Button variant="ghost" onClick={onNewPackage} disabled={newPackageDisabled}>
+      <Button variant="ghost" onClick={onNewPackage} inactive={newPackageDisabled}>
         New Package
       </Button>
     </header>

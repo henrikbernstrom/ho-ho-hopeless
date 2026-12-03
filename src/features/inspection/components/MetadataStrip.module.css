@@ -1,0 +1,47 @@
+.strip {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  margin: 0;
+  border: 1px dashed var(--color-ink-soft);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+}
+
+.cell + .cell {
+  border-left: 1px dashed var(--color-ink-soft);
+}
+
+.cell dt {
+  color: var(--color-ink-soft);
+  letter-spacing: 0.1em;
+}
+
+.cell dt::after {
+  content: ':';
+}
+
+.cell dd {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 30rem) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+
+  .cell + .cell {
+    border-left: 0;
+    border-top: 1px dashed var(--color-ink-soft);
+  }
+}

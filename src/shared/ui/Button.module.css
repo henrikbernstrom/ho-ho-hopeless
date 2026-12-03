@@ -14,11 +14,12 @@
   transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -29,7 +30,7 @@
   box-shadow: 0 2px 0 var(--color-stamp-red-dark);
 }
 
-.primary:hover:not(:disabled) {
+.primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-stamp-red-dark);
 }
 
@@ -39,7 +40,7 @@
   color: var(--color-pine);
 }
 
-.secondary:hover:not(:disabled) {
+.secondary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-pine);
   color: var(--color-parchment);
 }
@@ -51,7 +52,7 @@
   font-size: var(--text-xs);
 }
 
-.ghost:hover:not(:disabled) {
+.ghost:hover:not(:disabled, [aria-disabled="true"]) {
   color: var(--color-ink);
   text-decoration: underline;
 }

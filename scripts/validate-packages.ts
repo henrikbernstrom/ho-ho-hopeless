@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { formatIssue, validateCatalog } from '../src/features/catalog/model/validatePackage';
+import { SUPPORTED_SHAPES } from '../src/features/xray/shapes/supportedShapes';
 
 const catalogPath = fileURLToPath(new URL('../src/features/catalog/data/packages.json', import.meta.url));
 
@@ -16,7 +17,7 @@ try {
   process.exit(1);
 }
 
-const { errors, warnings } = validateCatalog(data);
+const { errors, warnings } = validateCatalog(data, { supportedShapes: SUPPORTED_SHAPES });
 
 for (const issue of warnings) console.warn(`⚠ ${formatIssue(issue)}`);
 for (const issue of errors) console.error(`✗ ${formatIssue(issue)}`);

@@ -1,0 +1,45 @@
+/* Wrapping paper palettes, selected by data-variant on the X-ray stage (SPEC §8.1). */
+[data-variant='1'] {
+  --paper: #b3282d;
+  --paper-pattern: #e8c66a;
+  --dots-opacity: 0.9;
+  --stripes-opacity: 0;
+  --ribbon: #1f5a43;
+  --ribbon-shadow: #143326;
+}
+
+[data-variant='2'] {
+  --paper: #1f5a43;
+  --paper-pattern: #f3e9d2;
+  --dots-opacity: 0;
+  --stripes-opacity: 0.45;
+  --ribbon: #c9393e;
+  --ribbon-shadow: #8a1c21;
+}
+
+[data-variant='3'] {
+  --paper: #1d2b4f;
+  --paper-pattern: #dfe6f0;
+  --dots-opacity: 0.8;
+  --stripes-opacity: 0;
+  --ribbon: #d4a849;
+  --ribbon-shadow: #9c7a2c;
+}
+
+[data-variant='4'] {
+  --paper: #c79a62;
+  --paper-pattern: #8a1c21;
+  --dots-opacity: 0;
+  --stripes-opacity: 0.35;
+  --ribbon: #f3e9d2;
+  --ribbon-shadow: #b8a27a;
+}
+
+[data-variant='5'] {
+  --paper: #5b2a4e;
+  --paper-pattern: #f0b7c9;
+  --dots-opacity: 0.6;
+  --stripes-opacity: 0.2;
+  --ribbon: #c0c6cc;
+  --ribbon-shadow: #8a9096;
+}

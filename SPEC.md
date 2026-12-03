@@ -44,7 +44,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 
 1. Each feature exposes its public API **only** through its `index.ts`. Never deep-import another feature's internals (`features/xray/components/...` from `inspection` is forbidden).
 2. Allowed direction: `app → features → shared`. `shared` never imports from `features` or `app`.
-3. Between features: `inspection` may use `catalog` (types) and `xray` (the visualizer). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `catalog` imports from no other feature.
+3. Between features: `inspection` may use `catalog` (types) and `xray` (the visualizer). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `catalog` imports from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
 4. Keep CSS Modules and tests next to the file they belong to.
 5. Optionally enforce rules 1–3 with ESLint (`no-restricted-imports` or `eslint-plugin-boundaries`).
 
@@ -70,19 +70,23 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │   │   │   └── packages.json      # Seed: 3 packages (see §6)
 │   │   │   ├── model/
 │   │   │   │   ├── package.ts         # Types (see §4)
-│   │   │   │   └── validatePackage.ts # Pure validation rules, shared by script + tests
+│   │   │   │   ├── validatePackage.ts # Pure validation rules, shared by script + tests
+│   │   │   │   └── validatePackage.test.ts
 │   │   │   ├── hooks/
+│   │   │   │   ├── pickNextPackage.ts # Pure selection logic
 │   │   │   │   ├── useUnclaimedRandomizer.ts
 │   │   │   │   └── useUnclaimedRandomizer.test.ts
+│   │   │   ├── packages.ts            # Typed catalog (validated on load in dev)
 │   │   │   └── index.ts
 │   │   ├── inspection/
 │   │   │   ├── components/
-│   │   │   │   ├── InspectionDesk.tsx / .module.css   # Orchestrates the flow
+│   │   │   │   ├── InspectionDesk.tsx / .module.css / .test.tsx   # Orchestrates the flow
 │   │   │   │   ├── MetadataStrip.tsx / .module.css
 │   │   │   │   ├── RhymeTag.tsx / .module.css
 │   │   │   │   └── RevealCard.tsx / .module.css
 │   │   │   ├── hooks/
-│   │   │   │   └── useInspectionPhase.ts              # guessing | scanning | revealed
+│   │   │   │   ├── useInspectionPhase.ts              # guessing | scanning | revealed
+│   │   │   │   └── useInspectionPhase.test.ts
 │   │   │   └── index.ts
 │   │   └── xray/
 │   │       ├── components/
@@ -94,17 +98,26 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │       │   ├── Envelope.tsx
 │   │       │   ├── BoxTall.tsx        # Added when content needs it
 │   │       │   ├── Irregular.tsx      # Added when content needs it
-│   │       │   └── shapeRegistry.ts   # PackageShape → { Wrapped, Xray }
+│   │       │   ├── parts.tsx          # Shared SVG pieces: paper pattern, bow, X-ray film, dimensions, callouts
+│   │       │   ├── shapes.module.css
+│   │       │   ├── types.ts           # ShapeArt, shared viewBox
+│   │       │   ├── useSvgId.ts        # url(#…)-safe ids
+│   │       │   ├── supportedShapes.ts # Shapes with artwork; dependency-free so the validate script can read it
+│   │       │   └── shapeRegistry.ts   # SupportedShape → { Wrapped, Xray }
 │   │       ├── wrapping/
-│   │       │   └── wrappingVariants.css   # --paper / --ribbon / --pattern per variant 1–5
+│   │       │   └── wrappingVariants.css   # --paper / --ribbon / pattern per variant 1–5
 │   │       └── index.ts
-│   └── shared/
-│       ├── ui/
-│       │   ├── Button.tsx / Button.module.css
-│       │   └── Stamp.tsx / Stamp.module.css     # Rubber-stamp text treatment
-│       └── styles/
-│           ├── tokens.css             # Palette, type scale, spacing
-│           └── global.css             # Reset, typography, paper/stamp textures
+│   ├── shared/
+│   │   ├── ui/
+│   │   │   ├── Button.tsx / Button.module.css   # `inactive` = aria-disabled, keeps focus
+│   │   │   └── Stamp.tsx / Stamp.module.css     # Rubber-stamp text treatment
+│   │   ├── styles/
+│   │   │   ├── tokens.css             # Palette, type scale, spacing
+│   │   │   └── global.css             # Reset, typography, paper/stamp textures
+│   │   └── index.ts
+│   └── test/
+│       ├── polyfills.ts               # AnimationEvent for jsdom (loads before react-dom)
+│       └── setup.ts                   # Testing Library cleanup
 ├── index.html
 ├── package.json
 ├── tsconfig.json
@@ -272,7 +285,7 @@ New packages continue the `unc-NNN` / `LOT #NNN` numbering. Each one must pass �
 Run it as `npm run validate` and also from `prebuild`. It uses the pure rules in `catalog/model/validatePackage.ts`. Fail the build if any of these is broken:
 
 - `id`s are unique and match `^unc-\d{3}$`; `lotNumber` matches the id's number (`LOT #001`).
-- `status === 'UNCLAIMED'`; `shape` is a valid `PackageShape` **and** has an entry in `xray/shapes/shapeRegistry.ts`; `wrappingVariant` is 1–5.
+- `status === 'UNCLAIMED'`; `shape` is a valid `PackageShape` **and** is listed in `xray/shapes/supportedShapes.ts` (which `shapeRegistry.ts` is typed against); `wrappingVariant` is 1–5.
 - No field is empty or whitespace-only.
 - `rhyme` has exactly 4 non-empty lines.
 - **Concealment check:** no word of 4+ letters from `title` (ignoring stop words such as *a, of, for, the, with*) appears in `rhyme`. Compare case-insensitively on whole words and simple stems (strip trailing *s / es / ed / ing*).
