@@ -23,9 +23,13 @@ The full specification is in [SPEC.md](SPEC.md).
 
 ## Deploying
 
-`dist/` uses relative paths only and loads nothing from other hosts. It works from any static host, from an S3 key prefix, and offline. `npm run build` checks this every time.
+The site is published to GitHub Pages by `.github/workflows/deploy-pages.yml` on every push to `main`. The workflow installs dependencies, runs the tests, builds `dist/` (which validates the catalog and checks the output is self-contained), and deploys it. You can also run it by hand from the Actions tab.
 
-To deploy to an S3 bucket set up for static website hosting (requires the AWS CLI):
+`dist/` uses relative paths only and loads nothing from other hosts. It works under the `/<repo>/` subpath GitHub Pages uses, from any other static host, and offline.
+
+### Alternative: S3
+
+`scripts/deploy-s3.sh` uploads `dist/` to an S3 bucket set up for static website hosting (requires the AWS CLI):
 
 ```sh
 npm run build
