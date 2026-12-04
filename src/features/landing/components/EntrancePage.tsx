@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
+import { ReadAloudButton } from '../../sound';
 import { Button } from '../../../shared';
+import { PREMISE } from '../premise';
 import { WoodenDoor } from './WoodenDoor';
 import styles from './EntrancePage.module.css';
 
@@ -41,8 +43,8 @@ export function EntrancePage({ onEnter, onKnock, controls }: EntrancePageProps) 
           Ho Ho Hopeless
         </h1>
         <p className={styles.premise}>
-          At the far end of the North Pole is a door nobody knocks on. Behind it lies a forgotten workshop, full of gifts that
-          were wrapped with care, labelled with a rhyme, and wanted by no one.
+          {PREMISE}
+          <ReadAloudButton text={PREMISE} style="story" what="the story" inline />
         </p>
 
         <Button className={styles.enter} onClick={open} inactive={opening}>

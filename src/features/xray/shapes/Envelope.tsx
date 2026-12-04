@@ -27,13 +27,22 @@ function Wrapped() {
   );
 }
 
+/** The scanned envelope itself, without contents; also used by item drawings in xray/items. */
+export function EnvelopeFrame() {
+  return (
+    <>
+      <DimensionX x1={70} x2={330} y={66} label="W 260" />
+      <rect className={s.outline} x={70} y={86} width={260} height={160} rx={5} />
+      <path className={`${s.outline} ${s.dashed}`} d="M70 88 L200 178 L330 88" />
+    </>
+  );
+}
+
 function Xray() {
   const grid = useSvgId('grid');
   return (
     <XraySvg gridId={grid}>
-      <DimensionX x1={70} x2={330} y={66} label="W 260" />
-      <rect className={s.outline} x={70} y={86} width={260} height={160} rx={5} />
-      <path className={`${s.outline} ${s.dashed}`} d="M70 88 L200 178 L330 88" />
+      <EnvelopeFrame />
       {/* Contents: one thin, flat object */}
       <rect className={s.contents} x={118} y={130} width={164} height={74} rx={3} />
       <path className={s.annotation} d="M130 146 H270 M130 158 H250 M130 170 H262 M130 182 H240" />

@@ -37,12 +37,21 @@ function Wrapped() {
   );
 }
 
+/** The scanned bundle itself, without contents; also used by item drawings in xray/items. */
+export function IrregularFrame() {
+  return (
+    <>
+      <path className={s.outline} d={BODY} />
+      <path className={`${s.outline} ${s.dashed}`} d={RUFFLE} />
+    </>
+  );
+}
+
 function Xray() {
   const grid = useSvgId('grid');
   return (
     <XraySvg gridId={grid}>
-      <path className={s.outline} d={BODY} />
-      <path className={`${s.outline} ${s.dashed}`} d={RUFFLE} />
+      <IrregularFrame />
       {/* Contents: an awkward lump of no particular shape */}
       <path
         className={s.contents}

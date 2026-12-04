@@ -1,0 +1,12 @@
+{
+  "name": "ho-ho-hopeless-voices",
+  "private": true,
+  "type": "module",
+  "description": "Records Santa's lines with the Kokoro neural voice. Kept apart from the site's own dependencies.",
+  "scripts": {
+    "record": "node record.mjs"
+  },
+  "dependencies": {
+    "kokoro-js": "^1.2.1"
+  }
+}

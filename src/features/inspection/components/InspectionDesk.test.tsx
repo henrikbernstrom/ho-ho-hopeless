@@ -15,7 +15,7 @@ describe('InspectionDesk', () => {
     const onScanningChange = vi.fn();
     render(<InspectionDesk pkg={first!} onNext={() => {}} onScanningChange={onScanningChange} />);
 
-    expect(screen.getByText('Form a guess in your head.')).toBeTruthy();
+    expect(screen.getByText("Read the rhyme. Guess what's inside.")).toBeTruthy();
     expect(screen.queryByText(first!.title)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reveal Contents' }));

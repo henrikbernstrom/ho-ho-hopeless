@@ -72,6 +72,7 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
         {/* Clicking the wrapped package rattles it (the Rattle button below is the keyboard route). */}
         <div className={`${styles.stageColumn} ${canRattle ? styles.rattleable : ''}`} onClick={rattlePackage}>
           <XrayVisualizer
+            packageId={pkg.id}
             shape={pkg.shape}
             wrappingVariant={pkg.wrappingVariant}
             xrayLabel={pkg.xrayLabel}
@@ -86,8 +87,13 @@ export function InspectionDesk({ pkg, onNext, onScanningChange }: InspectionDesk
         <div className={styles.textColumn}>
           {/* The tag hugs its rhyme; the prompt is centred under the tag, not the column. */}
           <div className={styles.tagGroup}>
-            <RhymeTag rhyme={pkg.rhyme} />
-            {!hasRevealed && <p className={styles.prompt}>Form a guess in your head.</p>}
+            <RhymeTag rhyme={pkg.rhyme} readAloud />
+            {!hasRevealed && (
+              <div className={styles.prompt}>
+                <p className={`${styles.promptKicker} mono`}>Your job, inspector</p>
+                <p className={styles.promptMain}>Read the rhyme. Guess what's inside.</p>
+              </div>
+            )}
           </div>
 
           {hasRevealed && (

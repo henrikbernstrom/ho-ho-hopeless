@@ -30,13 +30,22 @@ function Wrapped() {
 
 const UNITS = [0, 1, 2, 3, 4].flatMap((col) => [0, 1].map((row) => ({ col, row })));
 
+/** The scanned box itself, without contents; also used by item drawings in xray/items. */
+export function BoxSquareFrame() {
+  return (
+    <>
+      <DimensionX x1={90} x2={310} y={66} label="W 220" />
+      <rect className={s.outline} x={100} y={118} width={200} height={148} />
+      <rect className={`${s.outline} ${s.dashed}`} x={90} y={94} width={220} height={30} rx={3} />
+    </>
+  );
+}
+
 function Xray() {
   const grid = useSvgId('grid');
   return (
     <XraySvg gridId={grid}>
-      <DimensionX x1={90} x2={310} y={66} label="W 220" />
-      <rect className={s.outline} x={100} y={118} width={200} height={148} />
-      <rect className={`${s.outline} ${s.dashed}`} x={90} y={94} width={220} height={30} rx={3} />
+      <BoxSquareFrame />
       {UNITS.map(({ col, row }) => (
         <rect
           key={`${col}-${row}`}

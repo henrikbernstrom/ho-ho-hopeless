@@ -1,5 +1,6 @@
 import type { AnimationEvent } from 'react';
 import type { PackageShape, WrappingVariant } from '../../catalog';
+import { getItemXray } from '../items/itemRegistry';
 import { getShapeArt } from '../shapes/shapeRegistry';
 import { ScannerBeam } from './ScannerBeam';
 import '../wrapping/wrappingVariants.css';
@@ -8,6 +9,8 @@ import styles from './XrayVisualizer.module.css';
 export type ScanState = 'wrapped' | 'scanning' | 'revealed';
 
 export interface XrayVisualizerProps {
+  /** Picks the package's own X-ray drawing when it has one (xray/items); otherwise the shape's generic one is shown. */
+  packageId?: string;
   shape: PackageShape;
   wrappingVariant: WrappingVariant;
   xrayLabel: string;
@@ -21,6 +24,7 @@ export interface XrayVisualizerProps {
 }
 
 export function XrayVisualizer({
+  packageId,
   shape,
   wrappingVariant,
   xrayLabel,
@@ -29,7 +33,8 @@ export function XrayVisualizer({
   onScanEnd,
   shakeRun = 0,
 }: XrayVisualizerProps) {
-  const { Wrapped, Xray } = getShapeArt(shape);
+  const { Wrapped, Xray: ShapeXray } = getShapeArt(shape);
+  const Xray = getItemXray(packageId) ?? ShapeXray;
 
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
     // Ignore animations bubbling up from children.

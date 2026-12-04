@@ -47,7 +47,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 
 1. Each feature exposes its public API **only** through its `index.ts`. Never deep-import another feature's internals (`features/xray/components/...` from `inspection` is forbidden).
 2. Allowed direction: `app → features → shared`. `shared` never imports from `features` or `app`.
-3. Between features: `inspection` may use `catalog` (types), `xray` (the visualizer) and `sound` (`useSound`). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `landing` may use `inspection` (`RhymeTag`) and `xray` (`PackageArt`). `catalog` and `sound` import from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
+3. Between features: `inspection` may use `catalog` (types), `xray` (the visualizer) and `sound` (`useSound`). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `landing` may use `inspection` (`RhymeTag`), `xray` (`PackageArt`) and `sound` (`ReadAloudButton`). `catalog` and `sound` import from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
 4. Keep CSS Modules and tests next to the file they belong to.
 5. Optionally enforce rules 1–3 with ESLint (`no-restricted-imports` or `eslint-plugin-boundaries`).
 
@@ -108,7 +108,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │   │   ├── context/SoundContext.tsx / .test.tsx   # SoundProvider + useSound (on by default)
 │   │   │   ├── components/SoundToggle.tsx     # "Sound: Off/On" in the header
 │   │   │   └── index.ts
-│   │   └── xray/
+│   │   └── xray/                              # items/: per-package X-ray drawings (e.g. the glass hammer)
 │   │       ├── components/
 │   │       │   ├── XrayVisualizer.tsx / .module.css   # Stacks wrapped + X-ray layers, runs sweep
 │   │       │   └── ScannerBeam.tsx / .module.css
@@ -177,7 +177,7 @@ export interface UnclaimedPackage {
 
 ### Entrance and "What is this?"
 
-Every visit starts at the **entrance** (nothing is remembered between visits): the department's wooden front door, the title, a two-sentence premise and a big **"Enter the Workshop"** button. Clicking the button or the door swings it inwards into warm light (instant under reduced motion), then the desk appears. The entrance has no header, only the sound toggle.
+Every visit starts at the **entrance** (nothing is remembered between visits): the department's wooden front door, the title, a two-sentence premise and a big **"Enter the Workshop"** button. Clicking the button or the door swings it inwards into warm light (instant under reduced motion), then the desk appears. The entrance has no header, only the sound and demo-mode toggles.
 
 On the desk, a **"What is this?"** header button opens the explainer: the premise, three illustrated step cards (read the rhyme, guess in your head, X-ray) and **"Back to the Desk"**. Keyboard focus moves to the new content on each switch.
 
@@ -189,7 +189,7 @@ On the desk, a **"What is this?"** header button opens the explainer: the premis
    - **Metadata strip:** `STATUS: UNCLAIMED` | `LOT #XXX` | `UTILITY: {utilityScore}`.
    - **Wrapped package** visual (`shape` + `wrappingVariant`).
    - **Rhyme** on a gift tag / parchment card.
-   - A subtle prompt: *"Form a guess in your head."* (no input field).
+   - A prominent prompt under the tag: a small red "Your job, inspector", then **"Read the rhyme. Guess what's inside."** (guessing happens in the head; no input field).
    - **Rattling:** clicking the wrapped package, or the secondary **"Rattle Package"** button, shakes it and pins a *Rattle report* slip to the stage corner for a few seconds. Report #1 is the package's own `rattle`; reports #2–#5 are the workshop growing tired of you ("Filed in triplicate.", "There is no warranty.", …); from #6 on the package "is pretending to be asleep" and neither moves nor makes a sound. The count resets with each new package; rattling is only possible before the reveal.
    - Primary CTA: **"Reveal Contents"**.
 
@@ -202,12 +202,17 @@ On the desk, a **"What is this?"** header button opens the explainer: the premis
 
 | Moment | Sound |
 |---|---|
-| Sound switched on | Switch tick |
-| Enter the Workshop | *Jingle Bells* (chorus; public domain): glockenspiel melody, oom-pah bass and sleigh bells in time (computed shakes of small bells on every eighth note, firmer on the beat, firmest on 2 and 4) at 150 bpm. Starts as the door opens (1.5 s swing), carries on over the desk at full volume for 5 s after the door has opened, then fades out over 5 s. Switching sound off fades it out at once. |
+| Sound switched on | Switch tick (switching off also stops Santa) |
+| Enter the Workshop | *Jingle Bells* (chorus; public domain): glockenspiel melody, oom-pah bass and sleigh bells in time (computed shakes of small bells on every eighth note, firmer on the beat, firmest on 2 and 4) at 150 bpm. Starts as the door opens (1.5 s swing), plays at full volume for 2 s from the click, then fades out over 3 s. Switching sound off fades it out at once. |
+| Loudspeaker after the landing page's premise | The premise told like a fairytale by Santa (see *Santa's voice* below): phrase by phrase with storyteller pauses, each sentence opening a touch faster and settling slower, the last phrase ("and wanted by no one") slowest. Pressing a loudspeaker before the greeting has played counts as the greeting, so the greeting never cuts into a reading. |
+| Landing page opens | Santa says *"Ho, ho, ho-pless!"* (his laugh, the third "ho" running straight into "pless": the site's name), once per visit. Most browsers refuse sound until the visitor has interacted, so where it cannot play straight away it plays on the first click or key press on the landing page. Only when sound is on. |
 | Reveal Contents / Replay Scan | Scanner hum and rising whine for the sweep's duration, ending in a readout blip (short version under reduced motion) |
+| Loudspeaker on the rhyme tag | The rhyme read aloud by Santa (see *Santa's voice* below), unhurried, with a pause after each line. Pressing again, a new package or switching sound off stops it. |
 | Scan finishes for the first time | Rubber-stamp thunk (not on replays) |
 | Rattle (while the package still moves) | A few uneven knocks that die away |
 | Next Unclaimed Package / New Package | Paper rustle |
+
+**Santa's voice.** Everything Santa says (the greeting, the landing story, every rhyme) is a recording shipped with the site: AAC files in `src/features/sound/speech/recordings/`, made with Kokoro (open-source neural voice, Apache 2.0, voice `bm_george`, an older British man) running locally. `npm run voices` re-records them all (about 3 minutes; first `npm --prefix scripts/voices install`, kept apart from the site's dependencies) and must be run after changing a rhyme, the premise or the greeting (`npm run voices -- unc-003 ho-ho` re-records only those); a test fails while any of them lacks a recording. A text without a recording falls back to the browser's speech synthesis (Web Speech API) in a deep English voice, lowered and slowed; the loudspeaker is hidden only where neither is available.
 
 ### Phase `revealed`
 
@@ -221,6 +226,7 @@ On the desk, a **"What is this?"** header button opens the explainer: the premis
 - Always pick at random from unseen packages first.
 - When every package has been seen, clear `seenIds` but never return the package that was just shown (no immediate repeat). With a catalog of 1, repeating is allowed.
 - Accept the random source as an optional parameter (`random = Math.random`) so tests are deterministic.
+- **Demo mode:** a **"Demo mode: Off/On"** toggle next to the sound toggle on the entrance. When on, randomisation is off: packages come in catalog order, top to bottom in `packages.json`, starting with the first and going back to it after the last ("Next Unclaimed Package" and "New Package" both step forward). Switching it on starts from the first package. Like sound, it is not remembered between visits.
 
 ---
 
@@ -265,7 +271,7 @@ The validation script enforces rule 1 automatically against `title` (§7); the r
 
 ### 6.5 Seed Data (`src/features/catalog/data/packages.json`)
 
-The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 6, using all five shapes; the file itself is the source of truth.
+The catalog started with these 3 packages, covering three shapes (`envelope`, `cylinder`, `box-square`). It now holds 13, using all five shapes; the file itself is the source of truth.
 
 ```json
 [
@@ -335,7 +341,7 @@ Run it as `npm run validate` and also from `prebuild`. It uses the pure rules in
 
 - One file per shape in `xray/shapes/`, each exporting a `Wrapped` and an `Xray` SVG component with the same `viewBox`.
 - Wrapped layers read colours from CSS custom properties (`--paper`, `--paper-pattern`, `--ribbon`, `--ribbon-shadow`) set by a `data-variant="1..5"` attribute (`wrapping/wrappingVariants.css`).
-- X-ray layers: a dark slate/blue-black background, cyan/emerald phosphor outlines, a faint grid, measurement ticks along the edges and a vague internal silhouette. The silhouette is generic per shape (e.g. a flat rectangle in the envelope, a tube in the cylinder), so the X-ray does not give away the specific item before the text reveal. `xrayLabel` is drawn as monospace phosphor text in the bottom-left corner.
+- X-ray layers: a dark slate/blue-black background, cyan/emerald phosphor outlines, a faint grid, measurement ticks along the edges and a vague internal silhouette. The silhouette is generic per shape (e.g. a flat rectangle in the envelope, a tube in the cylinder), so the X-ray does not give away the specific item before the text reveal. A package may instead have its own drawing of the item (`xray/items/`, registered by package id in `itemRegistry.ts`, drawn inside its shape's frame), which replaces the generic silhouette for that package only: so far the inflatable dartboard (LOT #001), the waterproof tea bags (LOT #002), the snow globe with no snow (LOT #003), the ladder with no rungs (LOT #004), the paper fire blanket (LOT #005), the solar torch (LOT #006), the paper bookmark (LOT #007), the mesh umbrella (LOT #008), the roll of transparent wrapping paper (LOT #009), the wireless extension cord (LOT #010), the fireproof matches (LOT #011) and the glass hammer (LOT #013). `xrayLabel` is drawn as monospace phosphor text in the bottom-left corner.
 
 ### 8.2 The Sweep
 

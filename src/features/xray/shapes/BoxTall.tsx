@@ -28,13 +28,22 @@ function Wrapped() {
   );
 }
 
+/** The scanned box itself, without contents; also used by item drawings in xray/items. */
+export function BoxTallFrame() {
+  return (
+    <>
+      <rect className={s.outline} x={155} y={66} width={90} height={202} />
+      <rect className={`${s.outline} ${s.dashed}`} x={147} y={46} width={106} height={26} rx={3} />
+      <DimensionY x={276} y1={46} y2={268} label="H 222" />
+    </>
+  );
+}
+
 function Xray() {
   const grid = useSvgId('grid');
   return (
     <XraySvg gridId={grid}>
-      <rect className={s.outline} x={155} y={66} width={90} height={202} />
-      <rect className={`${s.outline} ${s.dashed}`} x={147} y={46} width={106} height={26} rx={3} />
-      <DimensionY x={276} y1={46} y2={268} label="H 222" />
+      <BoxTallFrame />
       {/* Contents: one long, slender item, strapped in place */}
       <rect className={s.contents} x={184} y={84} width={32} height={168} rx={6} />
       <path className={s.annotation} d="M178 120 H222 M178 214 H222" />

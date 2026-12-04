@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import seed from '../data/packages.json';
 import type { UnclaimedPackage } from '../model/package';
-import { pickNextPackage } from './pickNextPackage';
+import { pickInOrder, pickNextPackage } from './pickNextPackage';
 import { useUnclaimedRandomizer } from './useUnclaimedRandomizer';
 
 const packages = seed as UnclaimedPackage[];
@@ -73,5 +73,43 @@ describe('useUnclaimedRandomizer', () => {
     shown.slice(1).forEach((id, i) => expect(id).not.toBe(shown[i]));
     expect(result.current.seenCount).toBeGreaterThanOrEqual(1);
     expect(result.current.seenCount).toBeLessThanOrEqual(packages.length);
+  });
+});
+
+describe('pickInOrder (demo mode)', () => {
+  it('goes through the catalog top to bottom and starts again after the last', () => {
+    let selection = pickInOrder(packages, new Set(), null);
+    const shown = [selection.current.id];
+    for (let i = 1; i < packages.length * 2; i++) {
+      selection = pickInOrder(packages, selection.seenIds, selection.current.id);
+      shown.push(selection.current.id);
+    }
+    const ids = packages.map((pkg) => pkg.id);
+    expect(shown).toEqual([...ids, ...ids]);
+  });
+
+  it('rejects an empty catalog', () => {
+    expect(() => pickInOrder([], new Set(), null)).toThrow();
+  });
+});
+
+describe('useUnclaimedRandomizer in demo mode', () => {
+  it('starts at the first package and steps through in order', () => {
+    const { result } = renderHook(() => useUnclaimedRandomizer(packages, Math.random, true));
+    expect(result.current.current).toBe(packages[0]);
+    act(() => result.current.next());
+    expect(result.current.current).toBe(packages[1]);
+  });
+
+  it('starts again from the first package when demo mode is switched on', () => {
+    const { result, rerender } = renderHook(
+      ({ inOrder }) => useUnclaimedRandomizer(packages, () => 0.999999, inOrder),
+      {
+        initialProps: { inOrder: false },
+      },
+    );
+    expect(result.current.current).toBe(packages.at(-1));
+    rerender({ inOrder: true });
+    expect(result.current.current).toBe(packages[0]);
   });
 });

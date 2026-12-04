@@ -34,3 +34,21 @@ export function pickNextPackage(
 
   return { current, seenIds: new Set(seen).add(current.id) };
 }
+
+/**
+ * Demo mode: the package after `previousId` in catalog order (top to bottom in packages.json),
+ * starting with the first and going back to it after the last.
+ */
+export function pickInOrder(
+  packages: readonly UnclaimedPackage[],
+  seenIds: ReadonlySet<string>,
+  previousId: string | null,
+): Selection {
+  if (packages.length === 0) throw new Error('Cannot pick from an empty catalog.');
+
+  const index = previousId === null ? 0 : (packages.findIndex((pkg) => pkg.id === previousId) + 1) % packages.length;
+  const current = packages[index]!;
+  const seen = index === 0 ? new Set<string>() : new Set(seenIds);
+
+  return { current, seenIds: seen.add(current.id) };
+}

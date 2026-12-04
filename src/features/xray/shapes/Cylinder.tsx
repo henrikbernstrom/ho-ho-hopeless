@@ -34,13 +34,22 @@ function Wrapped() {
   );
 }
 
+/** The scanned tube itself, without contents; also used by item drawings in xray/items. */
+export function CylinderFrame() {
+  return (
+    <>
+      <path className={s.outline} d="M144 74 V258 A56 14 0 0 0 256 258 V74" />
+      <ellipse className={`${s.outline} ${s.dashed}`} cx={200} cy={74} rx={56} ry={14} />
+      <DimensionY x={286} y1={60} y2={272} label="H 212" />
+    </>
+  );
+}
+
 function Xray() {
   const grid = useSvgId('grid');
   return (
     <XraySvg gridId={grid}>
-      <path className={s.outline} d="M144 74 V258 A56 14 0 0 0 256 258 V74" />
-      <ellipse className={`${s.outline} ${s.dashed}`} cx={200} cy={74} rx={56} ry={14} />
-      <DimensionY x={286} y1={60} y2={272} label="H 212" />
+      <CylinderFrame />
       {/* Contents: a capped tube, nothing more specific */}
       <rect className={s.contents} x={181} y={98} width={38} height={30} rx={5} />
       <rect className={s.contents} x={186} y={128} width={28} height={112} rx={9} />

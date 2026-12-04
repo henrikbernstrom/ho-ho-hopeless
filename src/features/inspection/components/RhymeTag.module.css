@@ -11,6 +11,17 @@
   transform: rotate(-0.6deg);
 }
 
+/* Room on the right for the loudspeaker, so it never sits on a line of the rhyme. */
+.withSpeaker {
+  padding-right: calc(var(--space-8) + 1.75rem);
+}
+
+.speaker {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
 .hole {
   position: absolute;
   top: 50%;

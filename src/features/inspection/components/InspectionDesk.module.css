@@ -41,9 +41,22 @@
 }
 
 .prompt {
-  font-style: italic;
-  color: var(--color-ink-soft);
+  display: grid;
+  gap: var(--space-1);
   text-align: center;
+}
+
+.promptKicker {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  color: var(--color-stamp-red);
+}
+
+.promptMain {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink);
 }
 
 .actions {

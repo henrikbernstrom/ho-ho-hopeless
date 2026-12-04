@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import seed from '../data/packages.json';
-import { countSyllables, findTitleLeaks, validateCatalog } from './validatePackage';
+import { concealedStems, countSyllables, findTitleLeaks, validateCatalog } from './validatePackage';
 
 const valid = seed[0]!;
+/** A word from the package's own title, which the rhyme and rattle must never use. */
+const leak = [...concealedStems(valid.title)][0]!;
 
 describe('validateCatalog', () => {
   it('accepts the seed catalog without errors or warnings', () => {
@@ -47,15 +49,15 @@ describe('concealment check', () => {
   });
 
   it('fails a rhyme that gives the item away', () => {
-    const { errors } = validateCatalog([{ ...valid, rhyme: valid.rhyme.replace('spine', 'bookmark') }]);
-    expect(errors).toEqual([expect.objectContaining({ field: 'rhyme', message: expect.stringContaining('bookmark') })]);
+    const { errors } = validateCatalog([{ ...valid, rhyme: `${leak} ${valid.rhyme}` }]);
+    expect(errors).toEqual([expect.objectContaining({ field: 'rhyme', message: expect.stringContaining(leak) })]);
   });
 });
 
 describe('rattle concealment', () => {
   it('fails a rattle that gives the item away', () => {
-    const { errors } = validateCatalog([{ ...valid, rattle: 'A bookmark slides about.' }]);
-    expect(errors).toEqual([expect.objectContaining({ field: 'rattle', message: expect.stringContaining('bookmark') })]);
+    const { errors } = validateCatalog([{ ...valid, rattle: `A ${leak} slides about.` }]);
+    expect(errors).toEqual([expect.objectContaining({ field: 'rattle', message: expect.stringContaining(leak) })]);
   });
 
   it('requires a rattle', () => {

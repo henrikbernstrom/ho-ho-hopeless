@@ -93,9 +93,45 @@
   filter: drop-shadow(0 0 3px var(--color-xray-phosphor));
 }
 
+.glint {
+  fill: none;
+  stroke: #eafffb;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
 .dashed {
   stroke-dasharray: 6 5;
   opacity: 0.7;
+}
+
+/* Printed solid, like the modules of a QR code. */
+.solid {
+  fill: var(--color-xray-emerald);
+  opacity: 0.85;
+}
+
+/* Barely there: see-through materials. */
+.faint {
+  fill: none;
+  stroke: var(--color-xray-phosphor);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+/* Fine netting, drawn as a pattern fill. */
+.mesh {
+  fill: none;
+  stroke: var(--color-xray-emerald);
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+
+/* Something that should be there and is not (a missing rung, a missing cable). */
+.ghost {
+  stroke-dasharray: 6 5;
+  opacity: 0.35;
 }
 
 .contents {

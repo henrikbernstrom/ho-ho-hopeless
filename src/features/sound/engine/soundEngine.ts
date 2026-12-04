@@ -164,7 +164,10 @@ function scan(audio: Audio, t: number, duration: number) {
   const hiss = noiseSource(audio);
   const hissGain = gain(ctx);
   envelope(hissGain.gain, t, end, 0.02);
-  hiss.connect(filter(ctx, 'bandpass', 3200, 0.7)).connect(hissGain).connect(out);
+  hiss
+    .connect(filter(ctx, 'bandpass', 3200, 0.7))
+    .connect(hissGain)
+    .connect(out);
 
   const blip = osc(ctx, 'sine', 1320);
   const blipGain = gain(ctx);
@@ -200,7 +203,10 @@ function stamp(audio: Audio, t: number) {
   const slapGain = gain(ctx);
   slapGain.gain.setValueAtTime(0.5, t);
   slapGain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-  slap.connect(filter(ctx, 'lowpass', 1500)).connect(slapGain).connect(out);
+  slap
+    .connect(filter(ctx, 'lowpass', 1500))
+    .connect(slapGain)
+    .connect(out);
   slap.start(t);
   slap.stop(t + 0.08);
 }
@@ -218,7 +224,11 @@ function rustle(audio: Audio, t: number) {
     level.gain.setTargetAtTime(0, at + 0.004, 0.015);
   }
 
-  source.connect(filter(ctx, 'highpass', 900)).connect(filter(ctx, 'bandpass', 2800, 0.9)).connect(level).connect(out);
+  source
+    .connect(filter(ctx, 'highpass', 900))
+    .connect(filter(ctx, 'bandpass', 2800, 0.9))
+    .connect(level)
+    .connect(out);
   source.start(t);
   source.stop(t + 0.45);
 }
@@ -235,7 +245,10 @@ function rattle(audio: Audio, t: number) {
     const knockGain = gain(ctx);
     knockGain.gain.setValueAtTime(level, at);
     knockGain.gain.exponentialRampToValueAtTime(0.001, at + 0.045);
-    knock.connect(filter(ctx, 'bandpass', 700 + Math.random() * 900, 2.5)).connect(knockGain).connect(out);
+    knock
+      .connect(filter(ctx, 'bandpass', 700 + Math.random() * 900, 2.5))
+      .connect(knockGain)
+      .connect(out);
     knock.start(at);
     knock.stop(at + 0.06);
 
@@ -249,31 +262,104 @@ function rattle(audio: Audio, t: number) {
   });
 }
 
-/** Seconds; matches the door-open animation in landing/components/EntrancePage.module.css. */
-const DOOR_SWING = 1.5;
-/** After the door has opened, the song plays on at full volume for this long… */
-const SONG_HOLD = 5;
+/** From the click on "Enter the Workshop" (the door swings for 1.5 s of it), the song plays at full volume for this long… */
+const SONG_FULL = 2;
 /** …and then fades out over this long. */
-const SONG_FADE = 5;
+const SONG_FADE = 3;
 const BEAT = 0.4; // 150 bpm
 
-const NOTE = { C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E5: 659.25, F5: 698.46, G5: 783.99, C5: 523.25, D5: 587.33, C6: 1046.5 } as const;
+const NOTE = {
+  C3: 130.81,
+  D3: 146.83,
+  E3: 164.81,
+  F3: 174.61,
+  G3: 196,
+  A3: 220,
+  B3: 246.94,
+  C4: 261.63,
+  D4: 293.66,
+  E5: 659.25,
+  F5: 698.46,
+  G5: 783.99,
+  C5: 523.25,
+  D5: 587.33,
+  C6: 1046.5,
+} as const;
 type Note = keyof typeof NOTE;
 
 /** The chorus of "Jingle Bells" (James Lord Pierpont, 1857; public domain): [note, beats]. */
 const MELODY: readonly (readonly [Note, number])[] = [
-  ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
-  ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5], ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2],
-  ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
-  ['F5', 1], ['F5', 1], ['F5', 1], ['F5', 1], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5], ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 2],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 2],
+  ['E5', 1],
+  ['G5', 1],
+  ['C5', 1.5],
+  ['D5', 0.5],
+  ['E5', 4],
+  ['F5', 1],
+  ['F5', 1],
+  ['F5', 1.5],
+  ['F5', 0.5],
+  ['F5', 1],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 0.5],
+  ['E5', 0.5],
+  ['E5', 1],
+  ['D5', 1],
+  ['D5', 1],
+  ['E5', 1],
+  ['D5', 2],
+  ['G5', 2],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 2],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 2],
+  ['E5', 1],
+  ['G5', 1],
+  ['C5', 1.5],
+  ['D5', 0.5],
+  ['E5', 4],
+  ['F5', 1],
+  ['F5', 1],
+  ['F5', 1],
+  ['F5', 1],
+  ['F5', 1],
+  ['E5', 1],
+  ['E5', 1],
+  ['E5', 0.5],
+  ['E5', 0.5],
+  ['G5', 1],
+  ['G5', 1],
+  ['F5', 1],
+  ['D5', 1],
+  ['C5', 4],
 ];
 
 /** Oom-pah bass, one bar (4 beats) each: [root, fifth]. */
 const BASS: readonly (readonly [Note, Note])[] = [
-  ['C3', 'G3'], ['C3', 'G3'], ['C3', 'G3'], ['C3', 'G3'],
-  ['F3', 'C4'], ['C3', 'G3'], ['D3', 'A3'], ['G3', 'D4'],
-  ['C3', 'G3'], ['C3', 'G3'], ['C3', 'G3'], ['C3', 'G3'],
-  ['F3', 'C4'], ['C3', 'G3'], ['G3', 'D4'], ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['F3', 'C4'],
+  ['C3', 'G3'],
+  ['D3', 'A3'],
+  ['G3', 'D4'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['C3', 'G3'],
+  ['F3', 'C4'],
+  ['C3', 'G3'],
+  ['G3', 'D4'],
+  ['C3', 'G3'],
 ];
 
 /** A glockenspiel note: a bright, inharmonic strike that rings away. */
@@ -386,15 +472,15 @@ function sleighBells({ ctx }: Audio, into: AudioNode, at: number, strength: numb
 }
 
 /**
- * "Jingle Bells" for entering the workshop: starts as the door opens, plays on at full volume
- * for SONG_HOLD seconds after it has opened, then fades out over SONG_FADE seconds.
+ * "Jingle Bells" for entering the workshop: starts with the click, plays at full volume for
+ * SONG_FULL seconds, then fades out over SONG_FADE seconds.
  */
 function jingleBells(audio: Audio, t: number): GainNode {
   const { ctx, out } = audio;
   const song = gain(ctx, 1.2);
   song.connect(out);
 
-  const fadeStart = t + DOOR_SWING + SONG_HOLD;
+  const fadeStart = t + SONG_FULL;
   const end = fadeStart + SONG_FADE;
   song.gain.setValueAtTime(1.2, fadeStart);
   song.gain.linearRampToValueAtTime(0.0001, end);
@@ -408,7 +494,10 @@ function jingleBells(audio: Audio, t: number): GainNode {
 
   BASS.forEach(([root, fifth], bar) => {
     const barStart = t + bar * 4 * BEAT;
-    for (const [beat, note] of [[0, root], [2, fifth]] as const) {
+    for (const [beat, note] of [
+      [0, root],
+      [2, fifth],
+    ] as const) {
       if (barStart + beat * BEAT < end) bassNote(audio, song, NOTE[note], barStart + beat * BEAT);
     }
   });
