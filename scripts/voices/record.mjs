@@ -1,11 +1,11 @@
 /**
- * Records everything Santa says (the greeting, the landing story and every rhyme) with Kokoro,
+ * Records everything Santa says (the greeting, the landing story, every rhyme and every explanation) with Kokoro,
  * an open-source neural voice (Apache 2.0) that runs on this machine: no account, nothing sent anywhere.
  * Writes AAC files and recordings.json to src/features/sound/speech/recordings/.
  *
  *   npm --prefix scripts/voices install    # once; downloads the voice model on first run
  *   npm run voices                         # from the project root, after changing any rhyme
- *   npm run voices -- unc-003 ho-ho        # only these
+ *   npm run voices -- unc-003 ho-ho        # only these (file names start with them; `reveal` = all explanations)
  *
  * Needs macOS (afconvert) or ffmpeg to encode.
  */
@@ -127,6 +127,12 @@ const lines = [
   { text: HO_HO, file: 'ho-ho.m4a', record: hoHoHopeless },
   { text: PREMISE, file: 'premise.m4a', record: () => story(PREMISE) },
   ...packages.map((pkg) => ({ text: pkg.rhyme, file: `${pkg.id}.m4a`, record: () => rhyme(pkg.rhyme) })),
+  // Why each one is useless, told like the landing story.
+  ...packages.map((pkg) => ({
+    text: pkg.description,
+    file: `reveal-${pkg.id}.m4a`,
+    record: () => story(pkg.description),
+  })),
 ];
 
 // `npm run voices -- ho-ho unc-003` re-records only those; with no names, everything.
