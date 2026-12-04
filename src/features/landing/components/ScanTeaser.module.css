@@ -1,0 +1,52 @@
+.teaser {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.xray {
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(var(--radius-md) - 2px);
+  background: var(--color-xray-bg);
+  clip-path: inset(0 0 0 52%);
+}
+
+.xray svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--color-xray-phosphor);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px var(--color-xray-phosphor));
+}
+
+.question {
+  fill: var(--color-xray-phosphor);
+  font-family: var(--font-mono);
+  font-size: 84px;
+  text-anchor: middle;
+  filter: drop-shadow(0 0 6px var(--color-xray-phosphor));
+}
+
+.label {
+  fill: var(--color-xray-phosphor);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.beam {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 52%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #e9fdff;
+  box-shadow: 0 0 6px 2px #5ff2ff, 0 0 20px 6px #5ff2ff66;
+}

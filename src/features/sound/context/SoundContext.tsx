@@ -15,16 +15,16 @@ interface SoundProviderProps {
   children: ReactNode;
   /** Injected in tests. */
   createEngine?: () => SoundEngine;
-  /** Sound is off by default and not remembered between visits (SPEC §1). */
+  /** Sound is on by default and the choice is not remembered between visits (SPEC §1). */
   defaultEnabled?: boolean;
 }
 
-export function SoundProvider({ children, createEngine = createSoundEngine, defaultEnabled = false }: SoundProviderProps) {
+export function SoundProvider({ children, createEngine = createSoundEngine, defaultEnabled = true }: SoundProviderProps) {
   const [enabled, setEnabled] = useState(defaultEnabled);
   const enabledRef = useRef(defaultEnabled);
   const engineRef = useRef<SoundEngine | null>(null);
 
-  // Created lazily, so no AudioContext exists until sound is first used (after a user gesture).
+  // Created lazily on the first play, which always follows a click, so browsers' autoplay rules are met.
   const engine = useCallback(() => (engineRef.current ??= createEngine()), [createEngine]);
 
   useEffect(
@@ -40,6 +40,7 @@ export function SoundProvider({ children, createEngine = createSoundEngine, defa
     enabledRef.current = next;
     setEnabled(next);
     if (next) engine().play('tick');
+    else engineRef.current?.silence?.();
   }, [engine]);
 
   const play = useCallback(

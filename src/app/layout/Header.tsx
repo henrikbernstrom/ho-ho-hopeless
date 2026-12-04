@@ -3,11 +3,14 @@ import { Button } from '../../shared';
 import styles from './Header.module.css';
 
 interface HeaderProps {
-  onNewPackage: () => void;
+  /** Shown on the desk only. */
+  onNewPackage?: () => void;
   newPackageDisabled?: boolean;
+  /** Back to the landing page; shown on the desk only. */
+  onAbout?: () => void;
 }
 
-export function Header({ onNewPackage, newPackageDisabled }: HeaderProps) {
+export function Header({ onNewPackage, newPackageDisabled, onAbout }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div>
@@ -15,10 +18,17 @@ export function Header({ onNewPackage, newPackageDisabled }: HeaderProps) {
         <h1 className={styles.title}>Ho Ho Hopeless</h1>
       </div>
       <div className={styles.controls}>
+        {onAbout && (
+          <Button variant="ghost" onClick={onAbout}>
+            What is this?
+          </Button>
+        )}
         <SoundToggle />
-        <Button variant="ghost" onClick={onNewPackage} inactive={newPackageDisabled}>
-          New Package
-        </Button>
+        {onNewPackage && (
+          <Button variant="ghost" onClick={onNewPackage} inactive={newPackageDisabled}>
+            New Package
+          </Button>
+        )}
       </div>
     </header>
   );

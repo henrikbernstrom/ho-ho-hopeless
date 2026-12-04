@@ -5,7 +5,7 @@ import type { SoundEngine, SoundName } from '../engine/soundEngine';
 import { SoundProvider, useSound } from './SoundContext';
 
 function fakeEngine() {
-  const engine = { play: vi.fn<(name: SoundName) => void>(), dispose: vi.fn<() => void>() };
+  const engine = { play: vi.fn<(name: SoundName) => void>(), silence: vi.fn<() => void>(), dispose: vi.fn<() => void>() };
   return { engine, createEngine: vi.fn(() => engine) };
 }
 
@@ -14,9 +14,9 @@ function StampButton() {
   return <button onClick={() => play('stamp')}>stamp</button>;
 }
 
-function renderWithSound(createEngine: () => SoundEngine) {
+function renderWithSound(createEngine: () => SoundEngine, defaultEnabled = false) {
   return render(
-    <SoundProvider createEngine={createEngine}>
+    <SoundProvider createEngine={createEngine} defaultEnabled={defaultEnabled}>
       <SoundToggle />
       <StampButton />
     </SoundProvider>,
@@ -24,7 +24,22 @@ function renderWithSound(createEngine: () => SoundEngine) {
 }
 
 describe('SoundProvider', () => {
-  it('is off by default and creates no audio until switched on', () => {
+  it('is on by default, but creates no audio until the first sound plays', () => {
+    const { engine, createEngine } = fakeEngine();
+    render(
+      <SoundProvider createEngine={createEngine}>
+        <SoundToggle />
+        <StampButton />
+      </SoundProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Sound: On' })).toBeTruthy();
+    expect(createEngine).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'stamp' }));
+    expect(engine.play).toHaveBeenCalledWith('stamp');
+  });
+
+  it('stays silent when switched off', () => {
     const { createEngine } = fakeEngine();
     renderWithSound(createEngine);
 
@@ -45,6 +60,7 @@ describe('SoundProvider', () => {
     expect(engine.play).toHaveBeenLastCalledWith('stamp');
 
     fireEvent.click(screen.getByRole('button', { name: 'Sound: On' }));
+    expect(engine.silence).toHaveBeenCalledOnce();
     engine.play.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'stamp' }));
     expect(engine.play).not.toHaveBeenCalled();

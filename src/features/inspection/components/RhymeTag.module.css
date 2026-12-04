@@ -58,3 +58,24 @@
     line-height: 1.5;
   }
 }
+
+.compact {
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-8);
+  clip-path: polygon(1.25rem 0, 100% 0, 100% 100%, 1.25rem 100%, 0 calc(100% - 1rem), 0 1rem);
+}
+
+.compact .hole {
+  left: 0.55rem;
+  width: 0.6rem;
+  height: 0.6rem;
+}
+
+.compact .addressee {
+  margin-bottom: var(--space-1);
+  font-size: 0.625rem;
+}
+
+.compact .rhyme {
+  font-size: var(--text-md);
+  line-height: 1.5;
+}

@@ -1,0 +1,171 @@
+.landing {
+  display: grid;
+  gap: var(--space-8);
+  animation: fade-in 300ms ease-out both;
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 48rem;
+}
+
+.lede {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sublede {
+  font-size: var(--text-lg);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--space-1);
+  padding: var(--space-5);
+  background: #fffaf0;
+  border: 1px solid var(--color-paper-shadow);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10.5rem;
+  margin-bottom: var(--space-3);
+}
+
+.tagWrap {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.artWrap {
+  height: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.stepNumber {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-stamp-red);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.stepText {
+  color: var(--color-ink-soft);
+}
+
+/* Step 2: the form that nobody needs */
+.form {
+  position: relative;
+  width: min(100%, 16rem);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-parchment-deep);
+  border: 1px solid var(--color-paper-shadow);
+  box-shadow: var(--shadow-card);
+  transform: rotate(-1.5deg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.formTitle {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-ink-soft);
+  font-weight: 700;
+}
+
+.formField {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--color-ink-soft);
+}
+
+.formBlank {
+  flex: 1;
+  border-bottom: 1px dashed var(--color-ink-soft);
+}
+
+.formStamp {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-6);
+  font-size: var(--text-sm);
+  transform: rotate(-9deg);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.ctaMeta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Narrow screens: the steps stack up tall, so the way in comes straight after the intro. */
+@media (max-width: 55.99rem) {
+  .cta {
+    order: -1;
+  }
+
+  .intro {
+    order: -2;
+  }
+}
+
+@media (min-width: 56rem) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) and (max-height: 760px) {
+  .landing {
+    gap: var(--space-6);
+  }
+
+  .illustration {
+    height: 8.5rem;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

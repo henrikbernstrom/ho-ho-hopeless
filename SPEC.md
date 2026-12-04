@@ -11,7 +11,7 @@ Somewhere in Santa's workshop is a forgotten corner full of **unclaimed** packag
 - **100% static:** No backend, no database, no user accounts, no analytics, no state saved between sessions.
 - **No guess input:** Users guess in their heads. Never add an input field, a multiple-choice quiz or validation logic.
 - **Deadpan bureaucracy meets holiday charm:** The UI should look like an overly serious, slightly dusty North Pole quality-control / lost-and-found terminal, with cozy Christmas wrapping details.
-- **Sound is optional:** off by default, switched on from the header, never remembered between visits. All sounds are synthesised in the browser (Web Audio API); there are no audio files.
+- **Sound is optional:** on by default (the first sound always follows a click, so autoplay rules are met), switched off from the header, and the choice is never remembered between visits. All sounds are synthesised in the browser (Web Audio API); there are no audio files.
 - **Single language: English.** All UI copy and content is in English. Do not add translated button labels.
 
 ---
@@ -38,7 +38,8 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 | `catalog` | The **unclaimed packages** domain: the data model, the seed data, validation and the non-repeating randomizer. Knows nothing about UI. |
 | `inspection` | The **guessing → revealed** flow: the inspection desk layout, the metadata strip, the rhyme tag, the reveal card and the phase state machine. |
 | `xray` | The **package visual and scanner**: wrapped-package SVGs per shape, X-ray SVG layers, the sweep animation and replay. Has no knowledge of rhymes or descriptions. |
-| `sound` | **Optional workshop sounds**: a Web Audio engine (scanner hum, rubber stamp, paper rustle, switch tick), a provider holding the on/off state, and the header toggle. Silent without a provider. |
+| `landing` | **The way in**: the entrance (a wooden front door, the title, a two-sentence premise, "Enter the Workshop") and the "What is this?" page (premise and three illustrated steps). Its illustrations never use a real package's rhyme or X-ray. |
+| `sound` | **Optional workshop sounds**: a Web Audio engine (Jingle Bells on entering, scanner hum, rubber stamp, paper rustle, rattle, switch tick), a provider holding the on/off state, and the header toggle. Silent without a provider. |
 | `app` (shell) | Composition root: `main.tsx`, `App.tsx`, the page layout and the header. Joins the features together. |
 | `shared` | Generic, feature-agnostic building blocks: buttons, design tokens, global styles, small utilities. |
 
@@ -46,7 +47,7 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 
 1. Each feature exposes its public API **only** through its `index.ts`. Never deep-import another feature's internals (`features/xray/components/...` from `inspection` is forbidden).
 2. Allowed direction: `app → features → shared`. `shared` never imports from `features` or `app`.
-3. Between features: `inspection` may use `catalog` (types), `xray` (the visualizer) and `sound` (`useSound`). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `catalog` and `sound` import from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
+3. Between features: `inspection` may use `catalog` (types), `xray` (the visualizer) and `sound` (`useSound`). `xray` may import **types only** from `catalog` (`PackageShape`, `UnclaimedPackage`). `landing` may use `inspection` (`RhymeTag`) and `xray` (`PackageArt`). `catalog` and `sound` import from no other feature. (`scripts/` is outside the features and may read `xray/shapes/supportedShapes.ts` directly.)
 4. Keep CSS Modules and tests next to the file they belong to.
 5. Optionally enforce rules 1–3 with ESLint (`no-restricted-imports` or `eslint-plugin-boundaries`).
 
@@ -96,9 +97,15 @@ Code is organised by **domain/feature**, not by technical type. Each feature own
 │   │   │   │   ├── useRattle.ts                       # Shake count + report slip, reset per package
 │   │   │   │   └── useInspectionPhase.test.ts
 │   │   │   └── index.ts
+│   │   ├── landing/
+│   │   │   ├── components/EntrancePage.tsx / .module.css  # Landing: door, title, premise, "Enter the Workshop"
+│   │   │   ├── components/WoodenDoor.tsx / .module.css    # The department's plank door (SVG)
+│   │   │   ├── components/AboutPage.tsx / .module.css     # "What is this?": premise and three steps
+│   │   │   ├── components/ScanTeaser.tsx / .module.css    # Half-scanned package with a "?" (spoils nothing)
+│   │   │   └── index.ts
 │   │   ├── sound/
 │   │   │   ├── engine/soundEngine.ts          # Synthesised sounds; lazily creates the AudioContext
-│   │   │   ├── context/SoundContext.tsx / .test.tsx   # SoundProvider + useSound (off by default)
+│   │   │   ├── context/SoundContext.tsx / .test.tsx   # SoundProvider + useSound (on by default)
 │   │   │   ├── components/SoundToggle.tsx     # "Sound: Off/On" in the header
 │   │   │   └── index.ts
 │   │   └── xray/
@@ -168,14 +175,11 @@ export interface UnclaimedPackage {
 
 ## 5. User Flow & State Machine
 
-Each package goes through three phases, owned by `inspection/hooks/useInspectionPhase.ts`:
+### Entrance and "What is this?"
 
-```
-guessing ──[Reveal Contents]──▶ scanning ──[animationend]──▶ revealed
-    ▲                                                           │
-    └──────────────[Next Unclaimed Package]─────────────────────┘
-revealed ──[Replay Scan]──▶ scanning (same package) ──▶ revealed
-```
+Every visit starts at the **entrance** (nothing is remembered between visits): the department's wooden front door, the title, a two-sentence premise and a big **"Enter the Workshop"** button. Clicking the button or the door swings it inwards into warm light (instant under reduced motion), then the desk appears. The entrance has no header, only the sound toggle.
+
+On the desk, a **"What is this?"** header button opens the explainer: the premise, three illustrated step cards (read the rhyme, guess in your head, X-ray) and **"Back to the Desk"**. Keyboard focus moves to the new content on each switch.
 
 ### Phase `guessing` (initial)
 
@@ -199,6 +203,7 @@ revealed ──[Replay Scan]──▶ scanning (same package) ──▶ revealed
 | Moment | Sound |
 |---|---|
 | Sound switched on | Switch tick |
+| Enter the Workshop | *Jingle Bells* (chorus; public domain): glockenspiel melody, oom-pah bass and sleigh bells in time (computed shakes of small bells on every eighth note, firmer on the beat, firmest on 2 and 4) at 150 bpm. Starts as the door opens (1.5 s swing), carries on over the desk at full volume for 5 s after the door has opened, then fades out over 5 s. Switching sound off fades it out at once. |
 | Reveal Contents / Replay Scan | Scanner hum and rising whine for the sweep's duration, ending in a readout blip (short version under reduced motion) |
 | Scan finishes for the first time | Rubber-stamp thunk (not on replays) |
 | Rattle (while the package still moves) | A few uneven knocks that die away |

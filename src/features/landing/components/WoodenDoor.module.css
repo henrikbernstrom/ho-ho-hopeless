@@ -1,0 +1,14 @@
+.door {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plaque {
+  fill: #3b2a1e;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-anchor: middle;
+}
